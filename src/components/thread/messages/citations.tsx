@@ -287,7 +287,7 @@ export function SourcesList() {
               <button
                 type="button"
                 onClick={() => jumpTo(research.turn, id, quote)}
-                className="group flex min-w-0 flex-1 items-start gap-2 rounded-md py-0.5 text-left"
+                className="group/source flex min-w-0 flex-1 items-start gap-2 rounded-md py-0.5 text-left"
               >
                 <span className="bg-primary/15 text-primary mt-0.5 inline-flex h-[1.1rem] min-w-[1.1rem] shrink-0 items-center justify-center rounded-md px-1 font-mono text-[0.68rem]">
                   {i + 1}
@@ -296,7 +296,7 @@ export function SourcesList() {
                   <EvidenceIcon evidence={evidence} />
                 </span>
                 <span className="min-w-0 text-sm leading-snug">
-                  <span className="line-clamp-2 group-hover:underline">
+                  <span className="line-clamp-2 group-hover/source:underline">
                     {summary.title}
                   </span>
                   <span className="text-foreground/55 mt-0.5 line-clamp-1 block text-xs">
