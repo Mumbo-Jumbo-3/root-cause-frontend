@@ -41,11 +41,19 @@ export function resolveCitations(
 }
 
 const TRAILING_PUNCTUATION = /[.,;:!?)\]*_"'”’]/;
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+/** The rest of a word, including inner joiners like the hyphen in "HMG-CoA". */
+const WORD_REST = /^(?:[\p{L}\p{N}]|['’-](?=[\p{L}\p{N}]))*/u;
 
-/** Anchor after the sentence's closing punctuation, before any trailing whitespace. */
+/**
+ * Anchor after the sentence's closing punctuation, before any trailing whitespace.
+ * Claude's cited blocks can end mid-word ("reductas" + "e."), so finish the word first.
+ */
 function anchorOffset(text: string, offset: number): number {
   let i = Math.min(Math.max(offset, 0), text.length);
   while (i > 0 && /\s/.test(text[i - 1])) i--;
+  if (i > 0 && WORD_CHAR.test(text[i - 1]))
+    i += WORD_REST.exec(text.slice(i))![0].length;
   while (i < text.length && TRAILING_PUNCTUATION.test(text[i])) i++;
   return i;
 }
