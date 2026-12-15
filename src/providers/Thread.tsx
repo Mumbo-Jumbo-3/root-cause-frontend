@@ -1,4 +1,5 @@
 "use client";
+import { authedFetch } from "@/lib/api";
 
 import {
   createContext,
@@ -29,7 +30,7 @@ interface ThreadContextType {
 const ThreadContext = createContext<ThreadContextType | undefined>(undefined);
 
 export function ThreadProvider({ children }: { children: ReactNode }) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const apiUrl = "/api";
 
   const [threadsState, setThreadsState] = useState<Thread[]>([]);
   const [threadsStatusState, setThreadsStatusState] =
@@ -73,11 +74,7 @@ export function ThreadProvider({ children }: { children: ReactNode }) {
 
       const request = (async () => {
         try {
-          if (!apiUrl) {
-            throw new Error("Thread history API URL is not configured");
-          }
-
-          const res = await fetch(`${apiUrl}/threads/search`, {
+          const res = await authedFetch(`${apiUrl}/threads/search`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ limit: 100 }),

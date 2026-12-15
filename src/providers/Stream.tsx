@@ -1,4 +1,6 @@
 "use client";
+import { useBalance } from "./Account";
+import { authedFetch } from "@/lib/api";
 
 import React, {
   createContext,
@@ -43,6 +45,7 @@ type ActiveRun = {
 };
 
 interface AgentStream {
+  minimumBalance?: string;
   messages: Message[];
   values: StateType;
   isLoading: boolean;
@@ -59,7 +62,7 @@ const StreamContext = createContext<AgentStream | undefined>(undefined);
 
 async function checkGraphStatus(apiUrl: string): Promise<boolean> {
   try {
-    const res = await fetch(`${apiUrl}/info`, { cache: "no-store" });
+    const res = await authedFetch(`${apiUrl}/info`, { cache: "no-store" });
     return res.ok;
   } catch {
     return false;
@@ -80,7 +83,7 @@ function normalizeInput(input: SubmitInput): {
 }
 
 async function createThread(apiUrl: string): Promise<string> {
-  const res = await fetch(`${apiUrl}/threads`, {
+  const res = await authedFetch(`${apiUrl}/threads`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({}),
@@ -123,6 +126,8 @@ function useAgentStream(config: {
 }): AgentStream {
   const { apiUrl, threadId, onThreadId } = config;
 
+  const { mutate: refreshBalance } = useBalance();
+  const [blocked, setBlocked] = useState<{ id: string; minimum: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | undefined>(undefined);
@@ -168,7 +173,7 @@ function useAgentStream(config: {
     const requestId = hydrationRequestIdRef.current + 1;
     hydrationRequestIdRef.current = requestId;
 
-    if (!threadId) {
+    if (!threadId || !/^[\w-]+$/.test(threadId)) {
       setMessages([]);
       return;
     }
@@ -180,9 +185,12 @@ function useAgentStream(config: {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${apiUrl}/threads/${threadId}/state`, {
-          cache: "no-store",
-        });
+        const res = await authedFetch(
+          `${apiUrl}/threads/${encodeURIComponent(threadId)}/state`,
+          {
+            cache: "no-store",
+          },
+        );
         if (!res.ok) return;
         const data = (await res.json()) as {
           values?: { messages?: Message[] };
@@ -209,6 +217,7 @@ function useAgentStream(config: {
       const runId = uuidv4();
 
       setError(undefined);
+      setBlocked(undefined);
       setIsLoading(true);
       stageTimeline.reset();
       hydrationRequestIdRef.current += 1;
@@ -259,12 +268,20 @@ function useAgentStream(config: {
 
           const normalized = normalizeInput(input);
 
-          const res = await fetch(`${apiUrl}/runs/stream`, {
+          const res = await authedFetch(`${apiUrl}/runs/stream`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ thread_id: id, input: normalized }),
             signal: controller.signal,
           });
+          if (res.status === 402) {
+            const { detail } = await res.json();
+            if (isCurrentRun(runId, id)) {
+              setBlocked({ id, minimum: detail.minimum_balance_usd });
+              void refreshBalance();
+            }
+            return;
+          }
           if (!res.ok || !res.body) {
             throw new Error(`stream error: ${res.status}`);
           }
@@ -343,6 +360,7 @@ function useAgentStream(config: {
                 streamLog("values", { messages: payload.messages?.length });
                 if (payload.messages && isCurrentRun(runId, id)) {
                   setMessages(payload.messages);
+                  void refreshBalance();
                 }
               } else if (evt.event === "error") {
                 const payload = JSON.parse(evt.data || "{}") as {
@@ -366,7 +384,15 @@ function useAgentStream(config: {
         }
       })();
     },
-    [apiUrl, threadId, onThreadId, stageTimeline, isActiveRunId, isCurrentRun],
+    [
+      refreshBalance,
+      apiUrl,
+      threadId,
+      onThreadId,
+      stageTimeline,
+      isActiveRunId,
+      isCurrentRun,
+    ],
   );
 
   const stop = useCallback(() => {
@@ -378,6 +404,7 @@ function useAgentStream(config: {
 
   return {
     messages,
+    minimumBalance: blocked?.id === threadId ? blocked.minimum : undefined,
     values: { messages },
     isLoading,
     error,
@@ -438,20 +465,7 @@ function StreamSession({
 export const StreamProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!apiUrl) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center p-4">
-        <div className="bg-background text-muted-foreground max-w-md rounded-lg border p-6 text-sm">
-          <p className="text-foreground font-semibold">Configuration missing</p>
-          <p className="mt-2">
-            Set <code>NEXT_PUBLIC_API_URL</code> in the deployment environment.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const apiUrl = "/api";
 
   return <StreamSession apiUrl={apiUrl}>{children}</StreamSession>;
 };

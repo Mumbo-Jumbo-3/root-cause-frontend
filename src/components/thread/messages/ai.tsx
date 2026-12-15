@@ -1,8 +1,13 @@
+import { usd } from "@/lib/api";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Copy, CopyCheck } from "lucide-react";
 
-import type { AIMessage, Message, MessageContentBlock } from "@/lib/agent-types";
+import type {
+  AIMessage,
+  Message,
+  MessageContentBlock,
+} from "@/lib/agent-types";
 import { cn } from "@/lib/utils";
 import { getContentString } from "../utils";
 import { MarkdownText } from "../markdown-text";
@@ -37,7 +42,13 @@ function parseAnthropicStreamedToolCalls(
   });
 }
 
-function CopyButton({ content, disabled }: { content: string; disabled: boolean }) {
+function CopyButton({
+  content,
+  disabled,
+}: {
+  content: string;
+  disabled: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -158,6 +169,12 @@ export function AssistantMessage({
                 <ToolCalls toolCalls={(message as AIMessage).tool_calls} />
               ))}
 
+            {message?.type === "ai" && message.usage && (
+              <span className="bg-card/60 text-primary border-primary/25 w-fit rounded-full border px-3 py-1 text-xs tabular-nums">
+                {usd(message.usage.cost_usd)} ·{" "}
+                {usd(message.usage.creator_share_usd)} to creators
+              </span>
+            )}
             <div
               className={cn(
                 "mr-auto flex items-center gap-2 transition-opacity",

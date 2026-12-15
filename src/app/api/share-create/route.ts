@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  forwardHeaders,
-  proxyUpstream,
-  withAuthedProxy,
-} from "@/lib/backend";
+import { forwardHeaders, proxyUpstream, withAuthedProxy } from "@/lib/backend";
 
 export const runtime = "nodejs";
 
@@ -18,7 +14,11 @@ export async function POST(req: NextRequest) {
 
     const upstreamUrl = new URL("/share", ctx.apiUrl);
     const headers = forwardHeaders(req, ctx);
-    const payload = JSON.stringify({ ...body, user_id: ctx.userId });
+    const payload = JSON.stringify({
+      thread_id: body.thread_id,
+      title: body.title,
+      first_message: body.first_message,
+    });
     return proxyUpstream(upstreamUrl, "POST", headers, payload);
   }, req);
 }

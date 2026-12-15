@@ -1,4 +1,3 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
 const HOP_BY_HOP = new Set([
@@ -14,11 +13,9 @@ const HOP_BY_HOP = new Set([
   "content-length",
 ]);
 
-const REQUEST_HEADER_BLOCKLIST = new Set([...HOP_BY_HOP, "accept-encoding"]);
 const RESPONSE_HEADER_BLOCKLIST = new Set([...HOP_BY_HOP, "content-encoding"]);
 
 export interface ProxyContext {
-  userId: string;
   apiUrl: string;
   authToken: string | null;
 }
@@ -26,9 +23,10 @@ export interface ProxyContext {
 export async function withAuthedProxy(
   handler: (req: NextRequest, ctx: ProxyContext) => Promise<Response>,
   req: NextRequest,
+  isPublic = false,
 ): Promise<Response> {
-  const { userId, getToken } = await auth();
-  if (!userId) {
+  const authToken = isPublic ? null : req.headers.get("authorization");
+  if (!isPublic && !authToken?.startsWith("Bearer ")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -40,20 +38,16 @@ export async function withAuthedProxy(
     );
   }
 
-  const authToken = await getToken();
-  return handler(req, { userId, apiUrl, authToken });
+  return handler(req, { apiUrl, authToken });
 }
 
 export function forwardHeaders(req: NextRequest, ctx: ProxyContext): Headers {
   const headers = new Headers();
-  req.headers.forEach((value, key) => {
-    if (!REQUEST_HEADER_BLOCKLIST.has(key.toLowerCase())) {
-      headers.set(key, value);
-    }
-  });
-  if (ctx.authToken) {
-    headers.set("authorization", `Bearer ${ctx.authToken}`);
+  for (const name of ["content-type", "accept", "idempotency-key"]) {
+    const value = req.headers.get(name);
+    if (value) headers.set(name, value);
   }
+  if (ctx.authToken) headers.set("authorization", ctx.authToken);
   return headers;
 }
 
@@ -80,6 +74,7 @@ export async function proxyUpstream(
     }
   });
 
+  responseHeaders.set("cache-control", "private, no-store");
   return new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
