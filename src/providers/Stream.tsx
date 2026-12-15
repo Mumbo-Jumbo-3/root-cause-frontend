@@ -283,7 +283,13 @@ function useAgentStream(config: {
             return;
           }
           if (!res.ok || !res.body) {
-            throw new Error(`stream error: ${res.status}`);
+            // e.g. 409 while another question of this user is still running.
+            const detail = (await res.json().catch(() => null))?.detail;
+            throw new Error(
+              typeof detail === "string"
+                ? detail
+                : `stream error: ${res.status}`,
+            );
           }
 
           const reader = res.body.getReader();
