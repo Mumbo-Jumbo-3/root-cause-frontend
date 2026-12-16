@@ -111,7 +111,9 @@ function CreatorDashboard({
     return () => clearInterval(timer);
   }, [pending, mutate, refresh]);
   const micro = microUsd(amount);
-  const available = microUsd(creator.claimable_balance_usd);
+  const available = microUsd(
+    withdraw ? creator.withdrawable_balance_usd : creator.claimable_balance_usd,
+  );
   const validAmount = micro > 0 && micro <= available;
   const valid =
     validAmount &&
@@ -157,6 +159,7 @@ function CreatorDashboard({
         <Stats
           items={{
             Unclaimed: usdc(creator.claimable_balance_usd),
+            "Withdrawable now": usdc(creator.withdrawable_balance_usd),
             "Total earned": usdc(creator.lifetime_earned_usd),
             Withdrawn: usdc(creator.lifetime_withdrawn_usd),
             Converted: usdc(creator.lifetime_converted_usd),
@@ -194,7 +197,9 @@ function CreatorDashboard({
             >
               <legend className="mb-2">
                 Receive SPL USDC on Solana mainnet. Minimum $10. We pay network
-                fees.
+                fees. Earnings can be withdrawn {creator.earnings_hold_days}{" "}
+                days after they are earned, and can be converted to credits at
+                any time.
               </legend>
               {wallet && (
                 <label className="flex items-center gap-2">
@@ -261,8 +266,9 @@ function CreatorDashboard({
           </label>
           {amount && !validAmount && (
             <p className="text-muted-foreground">
-              Enter a positive amount up to your unclaimed balance with at most
-              six decimal places.
+              Enter a positive amount up to your{" "}
+              {withdraw ? "withdrawable" : "unclaimed"} balance with at most six
+              decimal places.
             </p>
           )}
           <Notice error={failure} />

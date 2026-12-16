@@ -12,6 +12,9 @@ export type Creator = Profile & {
   x_user_id: string;
   lifetime_withdrawn_usd: string;
   lifetime_converted_usd: string;
+  /** Unclaimed earnings past the hold, so payable as USDC. */
+  withdrawable_balance_usd: string;
+  earnings_hold_days: number;
 };
 export function usdc(value: string) {
   return (

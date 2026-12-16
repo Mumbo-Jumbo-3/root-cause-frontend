@@ -341,6 +341,8 @@ const me = {
   x_user_id: "42",
   lifetime_withdrawn_usd: "0.000000",
   lifetime_converted_usd: "0.888889",
+  withdrawable_balance_usd: "28.111111",
+  earnings_hold_days: 60,
 };
 test("public leaderboard and shareable lookup keep payouts private on mobile", async ({
   page,
@@ -428,6 +430,27 @@ test("link X and convert one micro-dollar to research credits", async ({
   await expect(
     page.getByRole("link", { name: "@river · 28.11111 USDC" }),
   ).toBeVisible();
+});
+test("earnings inside the hold convert to credits but not USDC", async ({
+  page,
+}) => {
+  backend = ({ path }) => {
+    if (path === "/v1/creator/me")
+      return { json: { ...me, withdrawable_balance_usd: "5.000000" } };
+    if (path === "/v1/creators/river") return { json: profile };
+    if (path === "/v1/creator/payouts") return { json: { items: [] } };
+  };
+  await page.goto("/creators/@river");
+  await page.getByRole("button", { name: "Sign in with X to claim" }).click();
+  await expect(page.getByText("5.00 USDC")).toBeVisible();
+  await expect(page.getByText(/withdrawn 60 days after/)).toBeVisible();
+  await page.getByLabel("Amount in USD").fill("10.000001");
+  await expect(page.getByRole("button", { name: "Claim USDC" })).toBeDisabled();
+  await expect(page.getByText(/up to your withdrawable balance/)).toBeVisible();
+  await page.getByRole("button", { name: "Convert to credits" }).click();
+  await expect(
+    page.getByRole("button", { name: "Convert earnings" }),
+  ).toBeEnabled();
 });
 test("USDC validates destinations, keeps the same intent on retry and follows finality", async ({
   page,
