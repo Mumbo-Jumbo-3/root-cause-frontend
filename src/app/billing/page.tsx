@@ -118,7 +118,7 @@ function Billing() {
               className="flex flex-wrap items-center justify-between gap-2 py-3"
             >
               <div>
-                {labels[row.kind]}
+                {labels[row.kind] ?? row.kind}
                 <div className="text-foreground/65 text-xs">
                   {dateLabel(row.created_at)}
                 </div>

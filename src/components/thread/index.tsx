@@ -453,6 +453,7 @@ export function Thread() {
                 >
                   <textarea
                     rows={1}
+                    maxLength={8000}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {

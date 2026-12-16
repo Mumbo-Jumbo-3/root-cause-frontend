@@ -27,7 +27,11 @@ export function AccountMenu({ collapsed }: { collapsed: boolean }) {
   const label =
     user?.email?.address ??
     user?.google?.email ??
-    (user?.twitter?.username ? "@" + user.twitter.username : "My account");
+    user?.apple?.email ??
+    (user?.twitter?.username ? "@" + user.twitter.username : null) ??
+    (user?.wallet?.address
+      ? `${user.wallet.address.slice(0, 4)}…${user.wallet.address.slice(-4)}`
+      : "My account");
   const total = data
     ? usd(data.total_balance_usd)
     : error
