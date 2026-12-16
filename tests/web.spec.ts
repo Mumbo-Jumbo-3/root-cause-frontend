@@ -40,7 +40,6 @@ const server = createServer(async (req, res) => {
   const defaults: Record<string, unknown> = {
     "/info": {},
     "/threads/search": [],
-    "/threads": { thread_id: "test-thread" },
     "/featured": [
       { slug: "demo", query: "Browse this guide", description: "Demo" },
     ],
@@ -349,6 +348,19 @@ test("consent shows verified request details and uses only the backend redirect"
     );
   }
 });
+test("consent shows the backend's reason when a request cannot be used", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
+  backend = ({ path }) =>
+    path === "/v1/oauth/consent/short_token"
+      ? { status: 409, json: { detail: "Identity conflict" } }
+      : undefined;
+  await page.goto("/oauth/authorize?request_id=short_token");
+  await expect(page.getByText("Identity conflict")).toBeVisible();
+});
 const profile = {
   handle: "river",
   lifetime_earned_usd: "29.000000",
@@ -530,4 +542,33 @@ test("USDC validates destinations, keeps the same intent on retry and follows fi
     "https://solscan.io/tx/example",
     { timeout: 15000 },
   );
+});
+test("a USDC transfer that fails before broadcast says so and keeps the amount", async ({
+  page,
+}) => {
+  backend = (req) => {
+    if (req.path === "/v1/creator/me") return { json: me };
+    if (req.path === "/v1/creators/river") return { json: profile };
+    if (req.path === "/v1/creator/payouts") return { json: { items: [] } };
+    if (req.path === "/v1/creator/withdraw")
+      return {
+        json: {
+          ...conversion,
+          kind: "usdc_solana",
+          amount_usd: "10.000000",
+          status: "failed",
+          tx_signature: null,
+          destination_address: "So11111111111111111111111111111111111111112",
+        },
+      };
+  };
+  await page.goto("/creators/@river");
+  await page.getByRole("button", { name: "Sign in with X to claim" }).click();
+  const amount = page.getByLabel("Amount in USD");
+  await amount.fill("10");
+  await page.getByRole("button", { name: "Claim USDC" }).click();
+  await expect(
+    page.getByText(/could not be sent\. Your earnings were returned/),
+  ).toBeVisible();
+  await expect(amount).toHaveValue("10");
 });

@@ -15,10 +15,12 @@ function ConsentForm() {
   const { data, error } = useSWR<Consent>(path);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>();
-  if (!path || error)
+  if (!path)
     return (
       <Notice error="This request is invalid or expired. Reconnect from your agent." />
     );
+  // The backend explains: expired (404), identity conflict (409), outage (503).
+  if (error) return <Notice error={error} />;
   if (!data) return <p role="status">Loading permissions…</p>;
 
   async function decide(approve: boolean, uri: string) {

@@ -82,17 +82,6 @@ function normalizeInput(input: SubmitInput): {
   return { messages: msgs, context: input.context };
 }
 
-async function createThread(apiUrl: string): Promise<string> {
-  const res = await authedFetch(`${apiUrl}/threads`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({}),
-  });
-  if (!res.ok) throw new Error(`Failed to create thread: ${res.status}`);
-  const data = (await res.json()) as { thread_id: string };
-  return data.thread_id;
-}
-
 interface SSEEvent {
   event: string;
   data: string;
@@ -123,8 +112,9 @@ function useAgentStream(config: {
   apiUrl: string;
   threadId: string | null;
   onThreadId: (id: string) => void;
+  onThreadSaved: () => void;
 }): AgentStream {
-  const { apiUrl, threadId, onThreadId } = config;
+  const { apiUrl, threadId, onThreadId, onThreadSaved } = config;
 
   const { mutate: refreshBalance } = useBalance();
   const [blocked, setBlocked] = useState<{ id: string; minimum: string }>();
@@ -252,9 +242,11 @@ function useAgentStream(config: {
       (async () => {
         try {
           let id = threadId;
+          const isNew = !id;
           if (!id) {
-            id = await createThread(apiUrl);
-            if (!isActiveRunId(runId)) return;
+            // The backend creates it with the first run it accepts, so a
+            // refused first message (402/409) leaves no empty thread behind.
+            id = uuidv4();
             activeRunRef.current = { runId, threadId: id };
             currentThreadIdRef.current = id;
             // Before onThreadId, so the new thread keeps this run's live timeline.
@@ -291,6 +283,7 @@ function useAgentStream(config: {
                 : `stream error: ${res.status}`,
             );
           }
+          if (isNew) onThreadSaved();
 
           const reader = res.body.getReader();
           const decoder = new TextDecoder();
@@ -395,6 +388,7 @@ function useAgentStream(config: {
       apiUrl,
       threadId,
       onThreadId,
+      onThreadSaved,
       stageTimeline,
       isActiveRunId,
       isCurrentRun,
@@ -434,17 +428,20 @@ function StreamSession({
   const { refreshThreads } = useThreads();
 
   const onThreadId = useCallback(
-    (id: string) => {
-      setThreadId(id);
-      // small delay so backend's create has committed before listing
-      setTimeout(() => {
-        refreshThreads({ force: true, silent: true }).catch(console.error);
-      }, 500);
-    },
-    [refreshThreads, setThreadId],
+    (id: string) => void setThreadId(id),
+    [setThreadId],
   );
+  // Called once the run is accepted, which commits the new thread.
+  const onThreadSaved = useCallback(() => {
+    refreshThreads({ force: true, silent: true }).catch(console.error);
+  }, [refreshThreads]);
 
-  const stream = useAgentStream({ apiUrl, threadId, onThreadId });
+  const stream = useAgentStream({
+    apiUrl,
+    threadId,
+    onThreadId,
+    onThreadSaved,
+  });
 
   useEffect(() => {
     checkGraphStatus(apiUrl).then((ok) => {

@@ -95,7 +95,9 @@ function CreatorDashboard({
         account.walletClientType === "privy-v2"),
   );
   const wallet = embedded?.type === "wallet" ? embedded.address : undefined;
-  const [custom, setCustom] = useState(!wallet);
+  // Derived, so a Privy wallet created after mount becomes the default.
+  const [choseCustom, setCustom] = useState(false);
+  const custom = choseCustom || !wallet;
   const [address, setAddress] = useState("");
   const destination = custom ? address.trim() : wallet;
   const [withdraw, setWithdraw] = useState(true);
@@ -142,15 +144,20 @@ function CreatorDashboard({
       ].join(":");
       const key = sessionStorage.getItem(intent) ?? crypto.randomUUID();
       sessionStorage.setItem(intent, key);
-      await api<Payout>(withdraw ? "/creator/withdraw" : "/creator/convert", {
-        method: "POST",
-        key,
-        body,
-      });
+      const payout = await api<Payout>(
+        withdraw ? "/creator/withdraw" : "/creator/convert",
+        { method: "POST", key, body },
+      );
       sessionStorage.removeItem(intent);
-      setAmount("");
       refresh();
       void mutate();
+      if (payout.status === "failed") {
+        setFailure(
+          "The transfer could not be sent. Your earnings were returned.",
+        );
+      } else {
+        setAmount("");
+      }
     } catch (error) {
       setFailure(error);
     } finally {
