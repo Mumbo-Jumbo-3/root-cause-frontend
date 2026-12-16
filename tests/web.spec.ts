@@ -15,7 +15,11 @@ const server = createServer(async (req, res) => {
   const path = req.url!;
   const method = req.method!;
   const isPublic = /^\/(featured|nutrients|v1\/creators)/.test(path);
-  if (!isPublic && req.headers.authorization !== "Bearer browser-session") {
+  if (
+    !isPublic &&
+    (req.headers.authorization !== "Bearer browser-session" ||
+      req.headers["privy-id-token"] !== "browser-identity")
+  ) {
     res.writeHead(401).end();
     return;
   }

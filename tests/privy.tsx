@@ -7,6 +7,9 @@ export const toSolanaWalletConnectors = () => [];
 export async function getAccessToken() {
   return sessionStorage.user ? "browser-session" : null;
 }
+export async function getIdentityToken() {
+  return sessionStorage.user ? "browser-identity" : null;
+}
 export function usePrivy() {
   const identity = useSyncExternalStore(
     (callback) => {

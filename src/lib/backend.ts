@@ -43,7 +43,12 @@ export async function withAuthedProxy(
 
 export function forwardHeaders(req: NextRequest, ctx: ProxyContext): Headers {
   const headers = new Headers();
-  for (const name of ["content-type", "accept", "idempotency-key"]) {
+  for (const name of [
+    "content-type",
+    "accept",
+    "idempotency-key",
+    "privy-id-token",
+  ]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }

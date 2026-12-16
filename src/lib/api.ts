@@ -1,11 +1,16 @@
-import { getAccessToken } from "@privy-io/react-auth";
+import { getAccessToken, getIdentityToken } from "@privy-io/react-auth";
 
 export async function authedFetch(path: string, init?: RequestInit) {
   if (!path.startsWith("/api/")) throw new Error("Invalid API path");
-  const token = await getAccessToken();
+  const [token, identityToken] = await Promise.all([
+    getAccessToken(),
+    getIdentityToken(),
+  ]);
   if (!token) throw new Error("Please sign in again.");
   const headers = new Headers(init?.headers);
   headers.set("Authorization", "Bearer " + token);
+  // Signed linked accounts: the backend reads them on first login and creator routes.
+  if (identityToken) headers.set("privy-id-token", identityToken);
   return fetch(path, {
     ...init,
     headers,
