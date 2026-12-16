@@ -92,6 +92,25 @@ test("guests can browse guides, but chat and account history require sign-in", a
   await expect(page.getByText("Sign in to continue")).toBeVisible();
   await expect(page.getByRole("searchbox")).toHaveCount(0);
 });
+test("the signed-in session survives page changes without refetching", async ({
+  page,
+}) => {
+  let searches = 0;
+  backend = (req) => {
+    if (req.path === "/threads/search") searches++;
+    return undefined;
+  };
+  await page.goto("/chat");
+  await page.getByRole("button", { name: "Sign in to chat" }).click();
+  await expect(page.getByRole("textbox")).toBeVisible();
+  await expect.poll(() => searches).toBe(1);
+  await page.getByRole("link", { name: "Nutrients" }).first().click();
+  await expect(page).toHaveURL(/\/nutrients$/);
+  await page.getByRole("link", { name: "Sources" }).first().click();
+  await expect(page).toHaveURL(/\/sources$/);
+  await expect(page.getByText("$3.50").first()).toBeVisible();
+  expect(searches).toBe(1);
+});
 test("chat shows the exact charge and creator share then prompts for a top-up on 402", async ({
   page,
 }) => {
@@ -509,6 +528,6 @@ test("USDC validates destinations, keeps the same intent on retry and follows fi
   await expect(page.getByRole("link", { name: /Solscan/ })).toHaveAttribute(
     "href",
     "https://solscan.io/tx/example",
-    { timeout: 10000 },
+    { timeout: 15000 },
   );
 });

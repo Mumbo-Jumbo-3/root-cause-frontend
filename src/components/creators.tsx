@@ -68,6 +68,10 @@ type Payout = {
   created_at: string;
 };
 
+function isOpen(payout: Payout) {
+  return payout.status === "pending" || payout.status === "submitted";
+}
+
 function microUsd(value: string) {
   if (!/^\d+(?:\.\d{1,6})?$/.test(value)) return 0;
   const [whole, part = ""] = value.split(".");
@@ -98,18 +102,18 @@ function CreatorDashboard({
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>();
-  const { rows, footer, mutate } = usePages<Payout>("/creator/payouts");
-  const pending = rows.some(
-    (row) => row.status === "pending" || row.status === "submitted",
+  // Payouts settle in the backend's reconcile loop (every 30s): poll only the
+  // payout list meanwhile, then refresh balances once when they settle.
+  const [polling, setPolling] = useState(false);
+  const { rows, footer, mutate } = usePages<Payout>(
+    "/creator/payouts",
+    polling ? 10000 : 0,
   );
+  const pending = rows.some(isOpen);
   useEffect(() => {
-    if (!pending) return;
-    const timer = setInterval(() => {
-      void mutate();
-      refresh();
-    }, 4000);
-    return () => clearInterval(timer);
-  }, [pending, mutate, refresh]);
+    if (polling && !pending) refresh();
+    setPolling(pending);
+  }, [polling, pending, refresh]);
   const micro = microUsd(amount);
   const available = microUsd(
     withdraw ? creator.withdrawable_balance_usd : creator.claimable_balance_usd,

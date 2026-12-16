@@ -57,7 +57,7 @@ export function Notice({ error }: { error: unknown }) {
 }
 
 type Page<T> = { items: T[]; next_cursor?: string | null };
-export function usePages<T>(path: string) {
+export function usePages<T>(path: string, refreshInterval = 0) {
   const { data, error, mutate, isValidating, size, setSize } = useSWRInfinite<
     Page<T>
   >(
@@ -68,6 +68,7 @@ export function usePages<T>(path: string) {
           ? path + "?cursor=" + encodeURIComponent(prev.next_cursor)
           : null,
     (key: string) => api<Page<T>>(key),
+    { refreshInterval },
   );
   const rows = data?.flatMap((page) => page.items) ?? [];
   const footer = error ? (

@@ -25,13 +25,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         externalWallets: { solana: { connectors } },
       }}
     >
-      {children}
+      <Session>{children}</Session>
     </PrivyProvider>
   );
 }
 
-// Discard all private data when the user changes or signs out.
-export function Session({ children }: { children: ReactNode }) {
+// Mounted once for the app; discards all private data when the user changes or signs out.
+function Session({ children }: { children: ReactNode }) {
   const { user } = usePrivy();
   return (
     <SWRConfig
