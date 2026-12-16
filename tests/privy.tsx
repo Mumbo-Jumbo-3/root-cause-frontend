@@ -4,11 +4,15 @@ import { useSyncExternalStore, type ReactNode } from "react";
 export const PrivyProvider = ({ children }: { children: ReactNode }) =>
   children;
 export const toSolanaWalletConnectors = () => [];
-export async function getAccessToken() {
-  return sessionStorage.user ? "browser-session" : null;
+// Like Privy, mirror the identity token into a same-origin cookie whenever the session is read.
+function syncIdentityCookie() {
+  document.cookie = sessionStorage.user
+    ? "privy-id-token=browser-identity; path=/; SameSite=Strict"
+    : "privy-id-token=; path=/; max-age=0";
 }
-export async function getIdentityToken() {
-  return sessionStorage.user ? "browser-identity" : null;
+export async function getAccessToken() {
+  syncIdentityCookie();
+  return sessionStorage.user ? "browser-session" : null;
 }
 export function usePrivy() {
   const identity = useSyncExternalStore(
@@ -21,6 +25,7 @@ export function usePrivy() {
   );
   function set(value: string) {
     sessionStorage.user = value;
+    syncIdentityCookie();
     window.dispatchEvent(new Event("storage"));
   }
   return {

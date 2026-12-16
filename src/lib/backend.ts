@@ -47,11 +47,14 @@ export function forwardHeaders(req: NextRequest, ctx: ProxyContext): Headers {
     "content-type",
     "accept",
     "idempotency-key",
-    "privy-id-token",
   ]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // Privy keeps the identity token current in this same-origin cookie. The backend
+  // reads its signed linked accounts on first login and on creator routes.
+  const identityToken = req.cookies.get("privy-id-token")?.value;
+  if (identityToken) headers.set("privy-id-token", identityToken);
   if (ctx.authToken) headers.set("authorization", ctx.authToken);
   return headers;
 }
