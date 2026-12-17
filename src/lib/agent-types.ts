@@ -60,6 +60,11 @@ export interface AIMessage extends BaseMessageLike {
   tool_calls?: ToolCall[];
   citations?: CitationRef[];
   research_trace?: ResearchTrace;
+  usage?: {
+    cost_usd: string;
+    creator_share_usd: string;
+    remaining_balance_usd: string;
+  };
 }
 
 export interface ToolMessage extends BaseMessageLike {

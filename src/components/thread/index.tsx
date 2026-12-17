@@ -17,16 +17,13 @@ import { DO_NOT_RENDER_ID_PREFIX } from "@/lib/ensure-tool-responses";
 import type { Message } from "@/lib/agent-types";
 import { RootCauseLogo } from "../icons/root-cause";
 import { TooltipIconButton } from "./tooltip-icon-button";
-import {
-  ArrowDown,
-  Copy,
-  LoaderCircle,
-  Share2,
-} from "lucide-react";
+import { ArrowDown, Copy, LoaderCircle, Share2 } from "lucide-react";
 import { getContentString } from "./utils";
 import { useQueryState } from "nuqs";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
-import { AppShell } from "@/components/app-shell";
+import Link from "next/link";
+import { useBalance } from "@/providers/Account";
+import { usd, authedFetch } from "@/lib/api";
 import { FeaturedShowcase } from "../featured/showcase";
 import { toast } from "sonner";
 import {
@@ -128,6 +125,7 @@ export function Thread() {
   const [nativeShareAvailable, setNativeShareAvailable] = useState(false);
 
   const stream = useStreamContext();
+  const { data: balance } = useBalance();
   const messages = stream.messages;
   const isLoading = stream.isLoading;
   const stageTimeline = stream.stageTimeline;
@@ -199,7 +197,7 @@ export function Thread() {
 
     setSharing(true);
     try {
-      const res = await fetch("/api/share-create", {
+      const res = await authedFetch("/api/share-create", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -258,7 +256,7 @@ export function Thread() {
   const chatStarted = !!threadId || !!messages.length;
 
   return (
-    <AppShell>
+    <>
       {threadId && (
         <div className="absolute top-2 right-3 z-30">
           <TooltipIconButton
@@ -283,7 +281,8 @@ export function Thread() {
           className={cn(
             "[&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 absolute inset-0 overflow-y-scroll px-4 [scrollbar-gutter:stable_both-edges] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent",
             !chatStarted && "flex flex-col items-stretch justify-center",
-            chatStarted && "grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]",
+            chatStarted &&
+              "grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]",
           )}
           contentClassName={cn(
             "max-w-3xl mx-auto flex flex-col gap-4 w-full",
@@ -375,6 +374,25 @@ export function Thread() {
                 return (
                   <>
                     {rendered}
+                    {stream.minimumBalance && (
+                      <div
+                        role="alert"
+                        className="bg-card/60 border-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+                      >
+                        <div>
+                          <strong className="text-muted-foreground">
+                            More credits needed
+                          </strong>
+                          <p className="text-sm">
+                            You need {usd(stream.minimumBalance)} to start
+                            research. You weren’t charged.
+                          </p>
+                        </div>
+                        <Button asChild>
+                          <Link href="/billing">Add credits</Link>
+                        </Button>
+                      </div>
+                    )}
                     <AnimatePresence>
                       {showFallbackLoader && (
                         <motion.div
@@ -396,7 +414,7 @@ export function Thread() {
             <div
               className={cn(
                 "bg-background flex flex-col items-center",
-                chatStarted ? "gap-8 sticky bottom-0" : "gap-3 sm:gap-8",
+                chatStarted ? "sticky bottom-0 gap-8" : "gap-3 sm:gap-8",
               )}
             >
               {!chatStarted && (
@@ -425,7 +443,7 @@ export function Thread() {
 
               <div
                 className={cn(
-                  "bg-muted relative z-10 mx-auto w-full max-w-3xl rounded-2xl border-2 border-primary border-solid shadow-xs transition-all",
+                  "bg-muted border-primary relative z-10 mx-auto w-full max-w-3xl rounded-2xl border-2 border-solid shadow-xs transition-all",
                   chatStarted && "mb-8",
                 )}
               >
@@ -435,6 +453,7 @@ export function Thread() {
                 >
                   <textarea
                     rows={1}
+                    maxLength={8000}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -455,6 +474,14 @@ export function Thread() {
                   />
 
                   <div className="flex items-center gap-6 p-2 pt-1">
+                    {balance && (
+                      <Link
+                        href="/billing"
+                        className="text-primary px-2 text-sm tabular-nums hover:underline"
+                      >
+                        {usd(balance.total_balance_usd)} available
+                      </Link>
+                    )}
                     {stream.isLoading ? (
                       <Button
                         key="stop"
@@ -467,7 +494,7 @@ export function Thread() {
                     ) : (
                       <Button
                         type="submit"
-                        className="ml-auto bg-primary shadow-md transition-all"
+                        className="bg-primary ml-auto shadow-md transition-all"
                         disabled={isLoading || !input.trim()}
                       >
                         Send
@@ -528,6 +555,6 @@ export function Thread() {
           </SheetFooter>
         </SheetContent>
       </Sheet>
-    </AppShell>
+    </>
   );
 }

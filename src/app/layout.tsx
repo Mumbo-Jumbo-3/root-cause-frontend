@@ -4,11 +4,8 @@ import { DM_Sans } from "next/font/google";
 import React from "react";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ThemeProvider } from "next-themes";
-import { ClerkProvider } from "@clerk/nextjs";
-import { dark } from "@clerk/ui/themes";
-import { clerkLocalization } from "@/lib/clerk-localization";
+import { AccountProvider } from "@/providers/Account";
 import { NutrientLinksProvider } from "@/components/nutrient-links-provider";
-import { ThreadProvider } from "@/providers/Thread";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -43,24 +40,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      suppressHydrationWarning
+    >
       <body className={dmSans.className}>
-        <ClerkProvider
-          appearance={{ theme: dark }}
-          localization={clerkLocalization}
-          signInUrl="/login"
-          signUpUrl="/register"
-          signInFallbackRedirectUrl="/chat"
-          signUpFallbackRedirectUrl="/chat"
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
         >
-          <ThemeProvider attribute="class" defaultTheme="dark">
+          <AccountProvider>
             <NuqsAdapter>
-              <ThreadProvider>
-                <NutrientLinksProvider>{children}</NutrientLinksProvider>
-              </ThreadProvider>
+              <NutrientLinksProvider>{children}</NutrientLinksProvider>
             </NuqsAdapter>
-          </ThemeProvider>
-        </ClerkProvider>
+          </AccountProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

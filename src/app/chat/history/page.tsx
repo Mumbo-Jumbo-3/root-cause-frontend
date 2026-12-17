@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { AppShell } from "@/components/app-shell";
 import { useThreads } from "@/providers/Thread";
 import { ThreadHistoryContent } from "@/components/history/thread-list";
+import { RequireSignIn } from "@/providers/Account";
 import { Toaster } from "@/components/ui/sonner";
 
 function HistoryContent() {
@@ -55,7 +56,9 @@ export default function HistoryPage(): React.ReactNode {
     <React.Suspense fallback={<div>Loading…</div>}>
       <Toaster />
       <AppShell mainClassName="overflow-y-auto">
-        <HistoryContent />
+        <RequireSignIn>
+          <HistoryContent />
+        </RequireSignIn>
       </AppShell>
     </React.Suspense>
   );

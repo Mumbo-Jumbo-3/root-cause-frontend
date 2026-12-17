@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { AccountMenu } from "./account-menu";
+import { usePrivy } from "@privy-io/react-auth";
 import {
   BookOpen,
+  Wallet,
+  Plug,
+  Users,
   History,
   PanelLeftClose,
   PanelLeftOpen,
@@ -28,6 +32,9 @@ type NavLink = {
 const navLinks: NavLink[] = [
   { href: "/chat/history", label: "History", icon: History },
   { href: "/nutrients", label: "Nutrients", icon: Pill },
+  { href: "/creators", label: "Creators", icon: Users },
+  { href: "/connect", label: "Connect", icon: Plug },
+  { href: "/billing", label: "Billing", icon: Wallet },
   { href: "/sources", label: "Sources", icon: BookOpen },
 ];
 
@@ -48,11 +55,13 @@ export function AppSidebar({
   const router = useRouter();
   const { threads, refreshThreads } = useThreads();
 
+  const { authenticated } = usePrivy();
   useEffect(() => {
+    if (!authenticated) return;
     refreshThreads({ silent: true }).catch(() => {
       // surfaced elsewhere; sidebar stays usable
     });
-  }, [refreshThreads]);
+  }, [refreshThreads, authenticated]);
 
   const handleNewChat = () => {
     router.push("/chat");
@@ -64,7 +73,7 @@ export function AppSidebar({
   return (
     <aside
       className={cn(
-        "bg-background text-sidebar-foreground flex h-full shrink-0 flex-col overflow-hidden border-r-2 border-gray-500 transition-[width] duration-200 ease-out",
+        "bg-background text-sidebar-foreground flex h-full shrink-0 flex-col overflow-y-auto border-r-2 border-gray-500 transition-[width] duration-200 ease-out",
         collapsed ? "w-14" : "w-64",
       )}
       aria-label="Primary navigation"
@@ -109,7 +118,10 @@ export function AppSidebar({
         )}
       </div>
 
-      <nav className="flex flex-col gap-0.5 px-2" aria-label="Primary">
+      <nav
+        className="flex flex-col gap-0.5 px-2"
+        aria-label="Primary"
+      >
         <button
           type="button"
           onClick={handleNewChat}
@@ -190,20 +202,11 @@ export function AppSidebar({
 
       <div
         className={cn(
-          "mt-2 border-t-2 border-gray-500 px-2 py-3",
+          "mt-2 shrink-0 border-t-2 border-gray-500 px-2 py-3",
           collapsed && "flex justify-center px-0",
         )}
       >
-        <UserButton
-          showName={!collapsed}
-          appearance={{
-            elements: {
-              avatarBox: "border-2 border-gray-500 size-8",
-              userButtonOuterIdentifier: "text-sidebar-foreground text-sm",
-              userButtonTrigger: "rounded-md px-2 py-1.5 hover:bg-sidebar-accent",
-            },
-          }}
-        />
+        <AccountMenu collapsed={collapsed} />
       </div>
     </aside>
   );

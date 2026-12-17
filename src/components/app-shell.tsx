@@ -27,10 +27,16 @@ export function AppShell({
   return (
     <div className="flex h-dvh w-full overflow-hidden">
       <div className="hidden sm:flex">
-        <AppSidebar collapsed={collapsed} onToggle={toggle} />
+        <AppSidebar
+          collapsed={collapsed}
+          onToggle={toggle}
+        />
       </div>
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+      <Sheet
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+      >
         <SheetContent
           side="left"
           className="bg-background w-64 max-w-[80%] p-0"
