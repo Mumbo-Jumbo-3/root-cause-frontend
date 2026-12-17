@@ -265,9 +265,16 @@ test("connect has public snippets, then shows a key once and revokes credentials
     if (path === "/v1/oauth/grants") return { json: { items: grants } };
   };
   await page.goto("/connect");
+  await expect(
+    page.getByRole("link", { name: "Add to Claude" }),
+  ).toHaveAttribute(
+    "href",
+    "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Root%20Cause&connectorUrl=https%3A%2F%2Fapi.example.test%2Fmcp",
+  );
+  await expect(page.getByRole("link", { name: /SKILL.md/ })).toHaveCount(0);
   for (const client of [
-    "Antigravity",
     "Claude",
+    "Antigravity",
     "ChatGPT",
     "Cursor",
     "Hermes",
@@ -348,6 +355,15 @@ test("consent shows verified request details and uses only the backend redirect"
         (approve ? "code=opaque" : "error=access_denied"),
     );
   }
+});
+test("consent invites new visitors to sign up before approving", async ({
+  page,
+}) => {
+  await page.goto("/oauth/authorize?request_id=short_token");
+  await expect(
+    page.getByRole("heading", { name: "Sign in or sign up to connect" }),
+  ).toBeVisible();
+  await expect(page.getByText(/\$1 in research credits/)).toBeVisible();
 });
 test("consent shows the backend's reason when a request cannot be used", async ({
   page,

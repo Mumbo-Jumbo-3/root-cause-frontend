@@ -99,7 +99,7 @@ export default function Page() {
       <h1 className="text-3xl font-semibold tracking-tight">
         Authorize an agent
       </h1>
-      <RequireSignIn>
+      <RequireSignIn agent>
         <Suspense>
           <ConsentForm />
         </Suspense>

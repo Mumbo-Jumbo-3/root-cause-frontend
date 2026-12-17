@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { Copy, Download, KeyRound } from "lucide-react";
+import { Copy, Download, ExternalLink, KeyRound } from "lucide-react";
 import useSWR from "swr";
 import { Dashboard, Section, Notice, dateLabel } from "@/components/dashboard";
 import { RequireSignIn } from "@/providers/Account";
@@ -58,14 +58,20 @@ const serverConfig = (field: string) =>
     null,
     2,
   );
+// Claude's documented link: opens "Add custom connector" with these fields filled in.
+const addToClaude =
+  "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=" +
+  encodeURIComponent("Root Cause") +
+  "&connectorUrl=" +
+  encodeURIComponent(endpoint);
 const remote: Record<string, [string, string]> = {
+  Claude: [
+    "Add Root Cause to Claude, then sign in and approve. Claude will research health questions with Root Cause on the web, desktop and mobile apps.",
+    endpoint,
+  ],
   Antigravity: [
     "Merge this entry into mcp_config.json and refresh your MCP servers.",
     serverConfig("serverUrl"),
-  ],
-  Claude: [
-    "Run this in Claude Code and open /mcp to authenticate. In Claude’s web app, add the server URL as a custom connector.",
-    "claude mcp add --transport http root-cause " + endpoint,
   ],
   ChatGPT: [
     "With developer mode enabled, create an app in Settings → Apps. Choose OAuth and use this MCP server URL.",
@@ -86,7 +92,7 @@ const scripts: Record<string, string> = {
 };
 
 function Setup() {
-  const [client, setClient] = useState("Antigravity");
+  const [client, setClient] = useState("Claude");
   const [guide, config] = remote[client] ?? [];
   const example = `curl -sS ${origin}/v1/ask \\
   -H "Authorization: Bearer $ROOT_CAUSE_API_KEY" \\
@@ -113,6 +119,26 @@ curl -sS ${origin}/v1/balance \\
         ))}
       </div>
       <p>{guide ?? scripts[client]}</p>
+      {client === "Claude" && (
+        <>
+          <Button
+            size="lg"
+            asChild
+          >
+            <a
+              href={addToClaude}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink />
+              Add to Claude
+            </a>
+          </Button>
+          <p className="text-foreground/80">
+            Or choose Add custom connector in Claude and paste this URL:
+          </p>
+        </>
+      )}
       {!config && (
         <p>
           Create a personal key below and store it as{" "}
@@ -122,7 +148,17 @@ curl -sS ${origin}/v1/balance \\
       <Snippet
         key={client}
         text={config ?? example}
+        label={client === "Claude" ? "Copy URL" : undefined}
       />
+      {client === "Claude" && (
+        <>
+          <p className="text-foreground/80">In Claude Code, run:</p>
+          <Snippet
+            text={"claude mcp add --transport http root-cause " + endpoint}
+            label="Copy command"
+          />
+        </>
+      )}
       {config ? (
         <div className="text-foreground/80 space-y-2 break-words">
           <p>
@@ -142,18 +178,20 @@ curl -sS ${origin}/v1/balance \\
           <code>&quot;include_trace&quot;: true</code> for research details.
         </p>
       )}
-      <Button
-        variant="outline"
-        asChild
-      >
-        <a
-          href={origin + "/skill.md"}
-          download="SKILL.md"
+      {!config && (
+        <Button
+          variant="outline"
+          asChild
         >
-          <Download />
-          Download SKILL.md
-        </a>
-      </Button>
+          <a
+            href={origin + "/skill.md"}
+            download="SKILL.md"
+          >
+            <Download />
+            Download SKILL.md
+          </a>
+        </Button>
+      )}
     </Section>
   );
 }
@@ -316,8 +354,9 @@ export default function Page() {
         Connect an agent
       </h1>
       <p>
-        Use your Root Cause credits for research in your favorite agent. Choose
-        a remote MCP server with OAuth or use the REST API with a personal key.
+        Use your Root Cause credits for research in your favorite agent. Add
+        Root Cause to Claude in one click, connect another MCP client, or call
+        the REST API with a personal key.
       </p>
       <Setup />
       <RequireSignIn>
