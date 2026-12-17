@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { forwardHeaders, proxyUpstream, withAuthedProxy } from "@/lib/backend";
+import { isPublicPath } from "@/lib/public-routes";
 
 async function route(req: NextRequest) {
   const path = req.nextUrl.pathname.slice("/api/v1/".length);
-  const isPublic =
-    req.method === "GET" && /^creators(?:\/[A-Za-z0-9_]{1,15})?$/.test(path);
+  const isPublic = req.method === "GET" && isPublicPath("/" + path);
   const allowed: Record<string, RegExp> = {
     GET: /^(balance|billing\/ledger|api-keys|oauth\/grants|oauth\/consent\/[\w-]+|creator\/(me|payouts))$/,
     POST: /^(billing\/checkout|api-keys|oauth\/consent\/[\w-]+|creator\/(convert|withdraw))$/,

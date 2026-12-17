@@ -7,6 +7,7 @@ import { Dashboard, Section, Stats, Notice } from "@/components/dashboard";
 import { type Profile, usdc } from "@/hooks/use-creator";
 import { CreatorAccess } from "@/components/creators";
 import { ApiError } from "@/lib/api";
+import { X_HANDLE } from "@/lib/public-routes";
 
 export default function Page() {
   return (
@@ -18,7 +19,7 @@ export default function Page() {
 function Creator() {
   const raw = useParams<{ handle: string }>().handle;
   const handle = raw.replace(/^(?:@|%40)/, "").toLowerCase();
-  const valid = /^[a-z0-9_]{1,15}$/.test(handle);
+  const valid = new RegExp(`^${X_HANDLE}$`).test(handle);
   const { data, error, mutate } = useSWR<Profile, ApiError>(
     valid ? "/creators/" + handle : null,
   );

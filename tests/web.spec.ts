@@ -78,7 +78,8 @@ test("guests can browse guides, but chat and account history require sign-in", a
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
-  await page.goto("/chat");
+  await page.goto("/register");
+  await expect(page).toHaveURL(/\/chat$/);
   await expect(page.getByText("Browse this guide").first()).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign in to chat" }).click();
@@ -380,11 +381,16 @@ test("public leaderboard and shareable lookup keep payouts private on mobile", a
 }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   backend = ({ path }) => {
-    if (path === "/v1/creators") return { json: { items: [profile] } };
+    if (path === "/v1/creators")
+      return { json: { items: [profile], next_cursor: "older" } };
+    if (path === "/v1/creators?cursor=older")
+      return { json: { items: [{ ...profile, handle: "lake" }] } };
     if (path === "/v1/creators/river") return { json: profile };
   };
   await page.goto("/creators");
   await expect(page.getByRole("link", { name: /@river/ })).toBeVisible();
+  await page.getByRole("button", { name: "Load more" }).click();
+  await expect(page.getByRole("link", { name: /@lake/ })).toBeVisible();
   await page.getByLabel("X handle").fill("@RiVer");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/creators\/@river$/);

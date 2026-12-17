@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { type Profile, usdc } from "@/hooks/use-creator";
 import { CreatorAccess } from "@/components/creators";
+import { X_HANDLE } from "@/lib/public-routes";
 
 export default function Page() {
   return (
@@ -41,7 +42,7 @@ function Creators() {
         <Input
           name="handle"
           required
-          pattern="@?[A-Za-z0-9_]{1,15}"
+          pattern={"@?" + X_HANDLE}
           title="Enter an X username with up to 15 letters, digits or underscores"
           aria-label="X handle"
           placeholder="Find an @handle"

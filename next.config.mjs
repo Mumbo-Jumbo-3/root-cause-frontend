@@ -12,6 +12,14 @@ const nextConfig = {
         },
       }
     : {}),
+  // Clerk's sign-in pages are gone; Privy signs in from any page.
+  async redirects() {
+    return ["/login/:path*", "/register/:path*"].map((source) => ({
+      source,
+      destination: "/chat",
+      permanent: false,
+    }));
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",

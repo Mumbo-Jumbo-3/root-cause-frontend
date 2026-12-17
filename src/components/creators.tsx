@@ -68,6 +68,9 @@ type Payout = {
   created_at: string;
 };
 
+// Matches the backend's MIN_WITHDRAWAL_MICRO_USD.
+const MIN_WITHDRAWAL_MICRO = 10_000_000;
+
 function isOpen(payout: Payout) {
   return payout.status === "pending" || payout.status === "submitted";
 }
@@ -100,7 +103,8 @@ function CreatorDashboard({
   const custom = choseCustom || !wallet;
   const [address, setAddress] = useState("");
   const destination = custom ? address.trim() : wallet;
-  const [withdraw, setWithdraw] = useState(true);
+  const [mode, setMode] = useState<"withdraw" | "convert">("withdraw");
+  const withdraw = mode === "withdraw";
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>();
@@ -124,7 +128,9 @@ function CreatorDashboard({
   const valid =
     validAmount &&
     (!withdraw ||
-      (micro >= 10000000 && !!destination && isAddress(destination)));
+      (micro >= MIN_WITHDRAWAL_MICRO &&
+        !!destination &&
+        isAddress(destination)));
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || !valid) return;
@@ -187,7 +193,7 @@ function CreatorDashboard({
               disabled={busy}
               aria-pressed={withdraw}
               variant={withdraw ? "default" : "secondary"}
-              onClick={() => setWithdraw(true)}
+              onClick={() => setMode("withdraw")}
             >
               Withdraw USDC
             </Button>
@@ -196,7 +202,7 @@ function CreatorDashboard({
               disabled={busy}
               aria-pressed={!withdraw}
               variant={withdraw ? "secondary" : "default"}
-              onClick={() => setWithdraw(false)}
+              onClick={() => setMode("convert")}
             >
               Convert to credits
             </Button>

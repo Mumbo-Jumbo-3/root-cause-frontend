@@ -1,4 +1,5 @@
 import { getAccessToken } from "@privy-io/react-auth";
+import { isPublicPath } from "@/lib/public-routes";
 
 export async function authedFetch(path: string, init?: RequestInit) {
   if (!path.startsWith("/api/")) throw new Error("Invalid API path");
@@ -29,7 +30,7 @@ export async function api<T>(
   options?: { method?: "POST" | "DELETE"; body?: unknown; key?: string },
 ): Promise<T> {
   const url = "/api/v1" + path;
-  const res = path.startsWith("/creators")
+  const res = isPublicPath(path)
     ? await fetch(url)
     : await authedFetch(url, {
         method: options?.method,
