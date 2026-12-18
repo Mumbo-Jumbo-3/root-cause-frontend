@@ -103,7 +103,7 @@ const claudeConnector = (): Step[] => [
     ),
   },
   {
-    text: "Or choose Add custom connector in Claude and paste this URL:",
+    text: "Or choose Add custom connector in Claude, paste this URL and keep Sign-in method on OAuth. Then sign in and approve.",
     snippet: () => endpoint,
     copy: "Copy URL",
   },
