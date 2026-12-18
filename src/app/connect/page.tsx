@@ -192,7 +192,7 @@ const agents: Record<string, Record<string, Surface>> = {
     },
   },
   ChatGPT: {
-    "Web, desktop and mobile": {
+    "Desktop, Mobile, and Web": {
       signIn: [
         {
           text: "With developer mode enabled, create an app in Settings → Apps. Choose OAuth, paste this URL, then sign in and approve.",
