@@ -25,9 +25,8 @@ function Creators() {
         Creator earnings
       </h1>
       <p>
-        When a paid answer cites X creators, they share half of the paid charge.
-        Each creator’s share depends on how much of the answer their work
-        supports.
+        50% of Root Cause’s revenue goes to creators that contribute the most
+        relevant knowledge.
       </p>
       <form
         className="flex gap-2"

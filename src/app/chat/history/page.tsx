@@ -25,9 +25,6 @@ function HistoryContent() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-14 pb-8 sm:pt-8">
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">History</h1>
-        <p className="text-muted-foreground text-base">
-          Search your past conversations.
-        </p>
         <div className="relative max-w-md">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
