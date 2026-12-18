@@ -38,6 +38,7 @@ function Billing() {
   const checkout = useSearchParams().get("checkout");
   const [pending, setPending] = useState<number>();
   const [failure, setFailure] = useState<unknown>();
+  const hasPromo = !!data && Number(data.promo_balance_usd) > 0;
   useEffect(() => {
     if (checkout !== "success") return;
     const timers = [0, 2000, 5000, 10000, 20000].map((delay) =>
@@ -80,8 +81,10 @@ function Billing() {
           <Stats
             items={{
               Available: usd(data.total_balance_usd),
-              Paid: usd(data.paid_balance_usd),
-              Promotional: usd(data.promo_balance_usd),
+              ...(hasPromo && {
+                Paid: usd(data.paid_balance_usd),
+                Promotional: usd(data.promo_balance_usd),
+              }),
             }}
           />
         ) : error ? (
@@ -91,7 +94,7 @@ function Billing() {
         )}
         <p className="text-foreground/75">
           Chat and connected agents share this balance. Each question requires
-          at least $0.25 to start. Promotional credits are spent first.
+          at least $0.25 to start.
         </p>
         <div className="grid grid-cols-3 gap-2">
           {[10, 25, 50].map((pack) => (
@@ -106,7 +109,7 @@ function Billing() {
           ))}
         </div>
         <p className="text-foreground/70 flex items-center gap-2 text-xs">
-          <Wallet /> One-time payment through Stripe Checkout
+          <Wallet /> via Stripe
         </p>
         <Notice error={failure} />
       </Section>
