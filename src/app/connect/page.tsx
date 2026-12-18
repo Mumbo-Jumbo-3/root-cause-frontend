@@ -161,9 +161,6 @@ const agents: Record<string, Record<string, Surface>> = {
         {
           text: "Set Sign-in method to API key and Send as to Authorization: Bearer, then paste your key. To change the key, remove the connector and add it again.",
         },
-        {
-          text: "On Team and Enterprise plans, everyone in your organization shares the key and its credits. Use OAuth there.",
-        },
       ],
     },
   },
