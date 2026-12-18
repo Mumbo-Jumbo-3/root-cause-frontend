@@ -147,7 +147,7 @@ const restApi = (guide: string): Surface => ({
   ],
 });
 const noKey = (app: string) =>
-  `${app} connects by signing in. It doesn’t accept API keys.`;
+  `${app} connects through OAuth. It doesn’t accept API keys.`;
 
 const agents: Record<string, Record<string, Surface>> = {
   Claude: {
@@ -353,14 +353,12 @@ function CreateKey({
 
 function MethodCard({
   title,
-  hint,
   method,
   recommended,
   first,
   secret = KEY,
 }: {
   title: string;
-  hint: string;
   method: Method;
   recommended: boolean;
   first?: ReactNode;
@@ -375,17 +373,14 @@ function MethodCard({
         unavailable && "text-foreground/65 border-dashed",
       )}
     >
-      <div>
-        <h3 className="flex items-center gap-2 text-base font-medium">
-          {title}
-          {recommended && (
-            <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-xs font-normal">
-              Recommended
-            </span>
-          )}
-        </h3>
-        {!unavailable && <p className="text-foreground/70 text-xs">{hint}</p>}
-      </div>
+      <h3 className="flex items-center gap-2 text-base font-medium">
+        {title}
+        {recommended && (
+          <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-xs font-normal">
+            Recommended
+          </span>
+        )}
+      </h3>
       {unavailable ? (
         <p>{method}</p>
       ) : (
@@ -484,14 +479,12 @@ function Setup() {
       )}
       <div className="grid gap-3 md:grid-cols-2">
         <MethodCard
-          title="Sign in"
-          hint="Sign in with your Root Cause account. No key to manage."
+          title="OAuth"
           method={signIn}
           recommended={canSignIn}
         />
         <MethodCard
           title="API key"
-          hint="Use a personal key. Revoke it any time below."
           method={key}
           recommended={!canSignIn}
           secret={secret}
@@ -680,8 +673,8 @@ export default function Page() {
         Connect an agent
       </h1>
       <p>
-        Give your agent better health knowledge. Connect Root Cause by signing
-        in or with an API key.
+        Give your agent better health knowledge. Connect Root Cause via OAuth or
+        API key.
       </p>
       <Setup />
       <RequireSignIn>
