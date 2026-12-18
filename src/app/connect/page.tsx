@@ -64,7 +64,10 @@ const addToClaude =
   encodeURIComponent("Root Cause") +
   "&connectorUrl=" +
   encodeURIComponent(endpoint);
-const claudeCode = "claude mcp add --transport http root-cause " + endpoint;
+const claudeCode =
+  "claude mcp add --scope user --transport http root-cause " + endpoint;
+const inTerminal =
+  "Run in a terminal. Works in the Claude Code CLI, IDE extensions and the Code tab in Claude Desktop.";
 const restExample = `curl -sS ${origin}/v1/ask \\
   -H "Authorization: Bearer $ROOT_CAUSE_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -178,7 +181,7 @@ const agents: Record<string, Record<string, Surface>> = {
     },
     "Claude Code": {
       signIn: [
-        { text: "Run:", snippet: () => claudeCode, copy: "Copy command" },
+        { text: inTerminal, snippet: () => claudeCode, copy: "Copy command" },
         {
           text: (
             <>
@@ -189,7 +192,7 @@ const agents: Record<string, Record<string, Surface>> = {
       ],
       key: [
         {
-          text: "Run:",
+          text: inTerminal,
           snippet: (key) =>
             `${claudeCode} \\\n  --header "Authorization: Bearer ${key}"`,
           copy: "Copy command",
