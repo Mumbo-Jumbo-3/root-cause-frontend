@@ -85,11 +85,11 @@ type Step = {
 type Method = Step[] | string;
 type Surface = { signIn: Method; key: Method };
 
-const claudeConnector = (note = ""): Step[] => [
+const claudeConnector = (): Step[] => [
   {
     text: (
       <>
-        <p>Add Root Cause to Claude, then sign in and approve.{note}</p>
+        <p>Add Root Cause to Claude, then sign in and approve.</p>
         <Button
           className="mt-2"
           asChild
@@ -154,28 +154,19 @@ const noKey = (app: string) =>
 
 const agents: Record<string, Record<string, Surface>> = {
   Claude: {
-    "Web and mobile": {
+    "Desktop, Mobile, and Web": {
       signIn: claudeConnector(),
-      key: noKey("Claude on the web and mobile"),
-    },
-    "Desktop app": {
-      signIn: claudeConnector(
-        " Connectors you add to your account also appear in the desktop app.",
-      ),
       key: [
         {
-          text: "In Claude Desktop, open Settings → Developer → Edit Config. Merge this into claude_desktop_config.json, then restart Claude. Requires Node.js.",
-          snippet: (key) =>
-            server({
-              command: "npx",
-              args: [
-                "-y",
-                "mcp-remote",
-                endpoint,
-                "--header",
-                "Authorization: Bearer " + key,
-              ],
-            }),
+          text: "In Claude, choose Add custom connector and paste this URL:",
+          snippet: () => endpoint,
+          copy: "Copy URL",
+        },
+        {
+          text: "Set Sign-in method to API key and Send as to Authorization: Bearer, then paste your key. To change the key, remove the connector and add it again.",
+        },
+        {
+          text: "On Team and Enterprise plans, everyone in your organization shares the key and its credits. Use OAuth there.",
         },
       ],
     },
@@ -449,7 +440,7 @@ function Picker({
 
 function Setup() {
   const [agent, setAgent] = useState("Claude");
-  const [surface, setSurface] = useState("Web and mobile");
+  const [surface, setSurface] = useState("Desktop, Mobile, and Web");
   const [secret, setSecret] = useState<string>();
   if (!origin)
     return <Notice error="The agent server URL is not configured." />;
