@@ -464,20 +464,6 @@ function Setup() {
           }
         />
       </div>
-      {canSignIn && (
-        <div className="text-foreground/70 space-y-1 text-xs break-words">
-          <p>
-            Review the permissions when you sign in. The agent can use{" "}
-            <code>ask_root_cause</code> and <code>get_balance</code>.
-          </p>
-          <p>
-            MCP server · <code>{endpoint}</code>
-          </p>
-          <p>
-            Authorization · <code>{origin}/oauth/authorize</code>
-          </p>
-        </div>
-      )}
     </Section>
   );
 }
