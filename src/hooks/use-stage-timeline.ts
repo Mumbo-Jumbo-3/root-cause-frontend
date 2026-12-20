@@ -19,13 +19,17 @@ export interface StageSpec {
   conditional?: boolean;
 }
 
-/** One claim distilled from X posts by a Grok search step. */
+/** One X post or claim distilled from an X search step. */
 export interface Finding {
   id: string;
   claim: string;
   relevance: string;
   source_urls: string[];
   handles: string[];
+  /** Cross-encoder relevance score (0–1) for Data Hub posts. */
+  score?: number;
+  /** Post date (YYYY-MM-DD) when known. */
+  published_at?: string;
   /** Posts linked by text similarity rather than cited by Grok. */
   matched?: boolean;
 }
@@ -108,7 +112,7 @@ export const TIMELINE_SPEC: StageSpec[] = [
   {
     id: "rag_enrich",
     label: "Expanding with refined queries",
-    description: "Retrieval on queries generated from trusted posts",
+    description: "Retrieval on expanded topic queries",
   },
   {
     id: "rag_merge",
@@ -314,7 +318,14 @@ export function summarizeTimeline(
   ];
   const sources = searchIds.filter((id) => {
     const s = state.stages[id];
-    return s && (s.status === "completed") && numberMeta(s.meta, "docs") + numberMeta(s.meta, "findings") > 0;
+    return (
+      s &&
+      s.status === "completed" &&
+      numberMeta(s.meta, "docs") +
+        numberMeta(s.meta, "findings") +
+        numberMeta(s.meta, "posts") >
+        0
+    );
   }).length;
 
   const docs = numberMeta(state.stages["rag_merge"]?.meta ?? {}, "docs");

@@ -196,6 +196,8 @@ function FindingRow({
 }) {
   const focused = focus?.id === finding.id;
   const posts = finding.source_urls.length;
+  const hasRelevance = Boolean(finding.relevance?.trim());
+  const isDirectPost = !hasRelevance && posts === 1;
   return (
     <li
       data-evidence={finding.id}
@@ -220,16 +222,32 @@ function FindingRow({
             {finding.handles.length > 0 && (
               <span>{finding.handles.map((h) => `@${h}`).join(" · ")}</span>
             )}
-            {finding.handles.length > 0 && posts > 0 && (
-              <span aria-hidden>·</span>
+            {finding.published_at && (
+              <>
+                {finding.handles.length > 0 && <span aria-hidden>·</span>}
+                <span>{finding.published_at}</span>
+              </>
             )}
-            {posts > 0 && (
-              <span>
-                {posts} {posts === 1 ? "post" : "posts"}
-              </span>
+            {!isDirectPost && posts > 0 && (
+              <>
+                {(finding.handles.length > 0 || finding.published_at) && (
+                  <span aria-hidden>·</span>
+                )}
+                <span>
+                  {posts} {posts === 1 ? "post" : "posts"}
+                </span>
+              </>
             )}
           </span>
         </div>
+        {typeof finding.score === "number" && (
+          <div className="mt-0.5">
+            <ScoreBar
+              score={finding.score}
+              label="Relevance"
+            />
+          </div>
+        )}
         <motion.span
           animate={{ rotate: open ? 90 : 0 }}
           transition={{ duration: 0.15 }}
@@ -248,10 +266,12 @@ function FindingRow({
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-2 px-3 pb-3">
-              <p className="text-foreground/75 text-sm">
-                <span className="text-muted-foreground">Why it matters: </span>
-                {finding.relevance}
-              </p>
+              {hasRelevance && (
+                <p className="text-foreground/75 text-sm">
+                  <span className="text-muted-foreground">Why it matters: </span>
+                  {finding.relevance}
+                </p>
+              )}
               {posts === 0 ? (
                 <p className="text-muted-foreground/80 text-xs">
                   {stepHasPosts
