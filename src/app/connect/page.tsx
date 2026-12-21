@@ -87,7 +87,7 @@ const claudeConnector = (): Step[] => [
       <>
         <p>Add Root Cause to Claude, then sign in and approve.</p>
         <Button
-          className="mt-2"
+          className="mt-2 min-w-36"
           asChild
         >
           <a
@@ -293,8 +293,7 @@ function CreateKey({
       <>
         <p>Sign in to Root Cause to create an API key.</p>
         <Button
-          className="mt-2"
-          size="sm"
+          className="mt-2 min-w-36"
           onClick={() => login()}
         >
           Sign in
@@ -305,8 +304,7 @@ function CreateKey({
     <>
       <p>Create an API key. Anyone with it can spend your credits.</p>
       <Button
-        className="mt-2"
-        size="sm"
+        className="mt-2 min-w-36"
         disabled={busy}
         onClick={create}
       >

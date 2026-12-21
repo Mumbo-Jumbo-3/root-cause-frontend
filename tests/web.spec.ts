@@ -295,10 +295,14 @@ test("connect has public snippets, then shows a key once and revokes credentials
   );
   await page
     .getByRole("main")
+    .getByRole("listitem")
     .getByRole("button", { name: "Sign in", exact: true })
     .click();
   await page.getByLabel("Key label").fill("Lab");
-  await page.getByRole("button", { name: "Create key" }).click();
+  await page
+    .locator("form")
+    .getByRole("button", { name: "Create key" })
+    .click();
   await page.getByRole("button", { name: "Copy key" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "rc_live_prefix_test_secret",
@@ -593,4 +597,62 @@ test("a USDC transfer that fails before broadcast says so and keeps the amount",
     page.getByText(/could not be sent\. Your earnings were returned/),
   ).toBeVisible();
   await expect(amount).toHaveValue("10");
+});
+test("an answer's sources start collapsed and can be expanded and collapsed", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
+  const research_trace = {
+    version: 1,
+    elapsed_ms: 1000,
+    events: [
+      {
+        phase: "trusted_search",
+        status: "completed",
+        detail: {
+          findings: [
+            {
+              id: "x1",
+              claim: "Oysters are rich in zinc",
+              relevance: "",
+              source_urls: ["https://x.com/river/status/1"],
+              handles: ["river"],
+            },
+          ],
+        },
+      },
+    ],
+  };
+  backend = ({ path }) => {
+    if (path !== "/runs/stream") return;
+    const messages = [
+      { type: "human", content: "Test" },
+      {
+        type: "ai",
+        content: "Example answer.",
+        citations: [{ offset: 15, evidence_id: "x1" }],
+        research_trace,
+      },
+    ];
+    return {
+      stream:
+        "event: values\ndata: " +
+        JSON.stringify({ messages }) +
+        "\n\nevent: done\ndata: {}\n\n",
+    };
+  };
+  await page.goto("/chat");
+  await page.getByRole("textbox").fill("Test");
+  await page.getByRole("button", { name: "Send" }).click();
+  const toggle = page.getByRole("button", { name: "Sources (1)" });
+  const source = page.getByRole("link", { name: "Open post on X" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(source).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(source).toBeVisible();
+  await toggle.click();
+  await expect(source).toBeHidden();
 });

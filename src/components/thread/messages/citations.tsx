@@ -1,9 +1,10 @@
 "use client";
 
-import { useContext, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, ExternalLink } from "lucide-react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpen, ChevronDown, ExternalLink } from "lucide-react";
 
 import type { CitationRef } from "@/lib/agent-types";
+import { cn } from "@/lib/utils";
 import {
   TIMELINE_SPEC,
   findEvidence,
@@ -259,19 +260,37 @@ export function CitationChip({
   );
 }
 
-/** Numbered list of the evidence this answer actually cites. */
+/** Numbered list of the evidence this answer actually cites, collapsed by default. */
 export function SourcesList() {
   const research = useContext(TurnResearchContext);
   const { jumpTo } = useResearchFocus();
+  const [open, setOpen] = useState(false);
+  const listId = useId();
   if (!research?.timeline || research.order.length === 0) return null;
   const timeline = research.timeline;
 
   return (
     <div className="border-border/60 mt-2 border-t pt-3">
-      <p className="text-muted-foreground/80 mb-2 text-xs tracking-wide uppercase">
-        Sources
-      </p>
-      <ol className="flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="text-muted-foreground/80 hover:text-foreground flex items-center gap-1.5 text-xs tracking-wide uppercase transition-colors"
+      >
+        Sources ({research.order.length})
+        <ChevronDown
+          className={cn(
+            "h-3.5 w-3.5 transition-transform",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      <ol
+        id={listId}
+        hidden={!open}
+        className={cn("mt-2 flex-col gap-1", open && "flex")}
+      >
         {research.order.map((id, i) => {
           const evidence = findEvidence(timeline, id);
           if (!evidence) return null;

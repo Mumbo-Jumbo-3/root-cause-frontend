@@ -20,7 +20,7 @@ export function FeaturedCard({ meta }: { meta: FeaturedQueryMeta }) {
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
       >
         <Card className="group h-full min-h-40 cursor-pointer border-2 border-gray-500 bg-card/50 py-4 shadow-none transition-colors hover:border-primary hover:bg-card">
-          <CardHeader className="gap-1.5 px-4">
+          <CardHeader className="gap-1.5 px-4 text-center">
             <CardTitle className="text-base font-medium leading-snug text-muted-foreground group-hover:text-foreground">
               {meta.query}
             </CardTitle>
@@ -28,7 +28,7 @@ export function FeaturedCard({ meta }: { meta: FeaturedQueryMeta }) {
               {meta.description}
             </CardDescription>
           </CardHeader>
-          <CardFooter className="px-4 pt-0">
+          <CardFooter className="justify-center px-4 pt-0">
             <span className="flex items-center gap-1 text-sm text-primary">
               View <ArrowRight className="size-3.5" />
             </span>
