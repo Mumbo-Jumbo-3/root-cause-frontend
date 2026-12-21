@@ -92,10 +92,6 @@ export function RequireSignIn({
       >
         {chat ? "Sign in to chat" : agent ? "Continue" : "Sign in"}
       </Button>
-      <p className="text-foreground/75 text-sm">
-        Returning? Use the email from your original account to keep your
-        conversations.
-      </p>
     </section>
   );
 }
