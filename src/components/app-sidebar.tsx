@@ -5,11 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { AccountMenu } from "./account-menu";
 import { usePrivy } from "@privy-io/react-auth";
 import {
-  BookOpen,
   Wallet,
   Plug,
   Users,
   History,
+  Info,
   PanelLeftClose,
   PanelLeftOpen,
   Pill,
@@ -35,7 +35,7 @@ const navLinks: NavLink[] = [
   { href: "/creators", label: "Creators", icon: Users },
   { href: "/connect", label: "Connect", icon: Plug },
   { href: "/billing", label: "Billing", icon: Wallet },
-  { href: "/sources", label: "Sources", icon: BookOpen },
+  { href: "/about", label: "About", icon: Info },
 ];
 
 const RECENTS_LIMIT = 8;

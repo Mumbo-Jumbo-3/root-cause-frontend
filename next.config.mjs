@@ -12,13 +12,16 @@ const nextConfig = {
         },
       }
     : {}),
-  // Clerk's sign-in pages are gone; Privy signs in from any page.
   async redirects() {
-    return ["/login/:path*", "/register/:path*"].map((source) => ({
-      source,
-      destination: "/chat",
-      permanent: false,
-    }));
+    return [
+      // Clerk's sign-in pages are gone; Privy signs in from any page.
+      ...["/login/:path*", "/register/:path*"].map((source) => ({
+        source,
+        destination: "/chat",
+        permanent: false,
+      })),
+      { source: "/sources", destination: "/about", permanent: true },
+    ];
   },
   experimental: {
     serverActions: {

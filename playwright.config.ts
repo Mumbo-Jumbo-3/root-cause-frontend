@@ -12,7 +12,7 @@ export default defineConfig({
   },
   webServer: {
     command: "bun run dev --hostname 127.0.0.1 --port 3576",
-    url: baseURL + "/sources",
+    url: baseURL + "/about",
     env: {
       PRIVY_TEST_DOUBLE: "1",
       LANGGRAPH_API_URL: "http://127.0.0.1:3577",

@@ -106,8 +106,8 @@ test("the signed-in session survives page changes without refetching", async ({
   await expect.poll(() => searches).toBe(1);
   await page.getByRole("link", { name: "Nutrients" }).first().click();
   await expect(page).toHaveURL(/\/nutrients$/);
-  await page.getByRole("link", { name: "Sources" }).first().click();
-  await expect(page).toHaveURL(/\/sources$/);
+  await page.getByRole("link", { name: "About" }).first().click();
+  await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByText("$3.50").first()).toBeVisible();
   expect(searches).toBe(1);
 });
