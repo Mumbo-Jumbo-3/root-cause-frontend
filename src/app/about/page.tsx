@@ -41,11 +41,12 @@ type Step = {
 const steps: Step[] = [
   {
     title: "Understand the question",
-    model: "Claude Haiku",
+    model: "Claude Haiku 5.5",
     text: "A follow-up is first rewritten so it makes sense on its own. Every question is then expanded into a few short search queries. This step also spots women’s-health questions and questions about a specific creator. Small talk and requests to reword the last answer skip the research and get a direct reply.",
   },
   {
     title: "Search trusted sources",
+    model: "Voyage 4 Large",
     text: "These searches run at the same time. Each one matches by meaning and by exact words.",
     branches: [
       {
@@ -64,12 +65,12 @@ const steps: Step[] = [
   },
   {
     title: "Rank the evidence",
-    model: "Voyage AI",
+    model: "Voyage Rerank 2.5",
     text: "The two sets of archive results are merged. A ranking model then scores every passage and post against your question and drops the weak matches. Up to 12 archive passages and 40 posts from the trusted accounts move on.",
   },
   {
     title: "Check for gaps",
-    model: "Claude Sonnet",
+    model: "Claude Sonnet 5",
     text: "Clearly strong evidence passes right away. Otherwise, Claude reads it and decides whether it covers your question.",
     branches: [
       {
@@ -78,14 +79,14 @@ const steps: Step[] = [
       },
       {
         title: "Gaps, or a failed search",
-        model: "Grok",
+        model: "Grok 4.7",
         text: "Searches all of X for more before writing.",
       },
     ],
   },
   {
     title: "Write the answer",
-    model: "Claude Sonnet",
+    model: "Claude Sonnet 5.5",
     text: "Claude writes one answer from the passages and posts, with citations that point to the text behind each claim. When sources conflict, it favors the more trusted one and explains the disagreement.",
   },
   {
