@@ -30,7 +30,7 @@ export default async function FeaturedPage({ params }: PageProps) {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pt-14 pb-3 sm:pt-8">
         <PromptBox prompt={query.description} />
         <FeaturedTabs
-          responseMarkdown={query.response_markdown}
+          answer={query.answer}
           shareLinks={query.shareLinks}
         />
       </div>

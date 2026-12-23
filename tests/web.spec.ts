@@ -598,33 +598,34 @@ test("a USDC transfer that fails before broadcast says so and keeps the amount",
   ).toBeVisible();
   await expect(amount).toHaveValue("10");
 });
+const research_trace = {
+  version: 1,
+  elapsed_ms: 1000,
+  events: [
+    {
+      phase: "trusted_search",
+      status: "completed",
+      detail: {
+        findings: [
+          {
+            id: "x1",
+            claim: "Oysters are rich in zinc",
+            relevance: "",
+            source_urls: ["https://x.com/river/status/1"],
+            handles: ["river"],
+          },
+        ],
+      },
+    },
+  ],
+};
+
 test("an answer's sources start collapsed and can be expanded and collapsed", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     sessionStorage.user = "user";
   });
-  const research_trace = {
-    version: 1,
-    elapsed_ms: 1000,
-    events: [
-      {
-        phase: "trusted_search",
-        status: "completed",
-        detail: {
-          findings: [
-            {
-              id: "x1",
-              claim: "Oysters are rich in zinc",
-              relevance: "",
-              source_urls: ["https://x.com/river/status/1"],
-              handles: ["river"],
-            },
-          ],
-        },
-      },
-    ],
-  };
   backend = ({ path }) => {
     if (path !== "/runs/stream") return;
     const messages = [
@@ -655,4 +656,35 @@ test("an answer's sources start collapsed and can be expanded and collapsed", as
   await expect(source).toBeVisible();
   await toggle.click();
   await expect(source).toBeHidden();
+});
+
+test("a featured page shows its prompt and cites sources like a thread", async ({
+  page,
+}) => {
+  backend = ({ path }) =>
+    path === "/featured/demo"
+      ? {
+          json: {
+            slug: "demo",
+            query: "Demo",
+            description: "how to get more zinc.",
+            shareLinks: {},
+            answer: {
+              type: "ai",
+              content: "Example answer.",
+              citations: [{ offset: 15, evidence_id: "x1" }],
+              research_trace,
+            },
+          },
+        }
+      : undefined;
+  await page.goto("/featured/demo");
+  await expect(page.getByText("how to get more zinc.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Source 1: @river" }),
+  ).toBeVisible();
+  const source = page.getByRole("link", { name: "Open post on X" });
+  await expect(source).toBeHidden();
+  await page.getByRole("button", { name: "Sources (1)" }).click();
+  await expect(source).toBeVisible();
 });

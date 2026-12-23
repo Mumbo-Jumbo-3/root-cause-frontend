@@ -1,16 +1,16 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { MarkdownText } from "@/components/thread/markdown-text";
+import { ReadOnlyAIMessage } from "@/components/thread/messages/read-only";
+import { StageTimeline } from "@/components/thread/messages/stage-timeline";
+import { ResearchFocusProvider } from "@/components/thread/research-context";
+import { cachedTimelineFromTrace } from "@/hooks/use-stage-timeline";
+import type { FeaturedQuery } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 interface FeaturedTabsProps {
-  responseMarkdown: string;
-  shareLinks: {
-    chatgpt?: string;
-    claude?: string;
-    grok?: string;
-  };
+  answer: FeaturedQuery["answer"];
+  shareLinks: FeaturedQuery["shareLinks"];
 }
 
 const externalTabs = [
@@ -19,10 +19,8 @@ const externalTabs = [
   { key: "grok" as const, label: "Grok" },
 ];
 
-export function FeaturedTabs({
-  responseMarkdown,
-  shareLinks,
-}: FeaturedTabsProps) {
+export function FeaturedTabs({ answer, shareLinks }: FeaturedTabsProps) {
+  const timeline = cachedTimelineFromTrace(answer.research_trace);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between border-b-2 border-gray-500">
@@ -51,9 +49,18 @@ export function FeaturedTabs({
         )}
       </div>
 
-      <div className="prose-sm">
-        <MarkdownText>{responseMarkdown}</MarkdownText>
-      </div>
+      <ResearchFocusProvider>
+        <StageTimeline
+          state={timeline}
+          turn={0}
+          defaultCollapsed
+        />
+        <ReadOnlyAIMessage
+          message={answer}
+          turn={0}
+          timeline={timeline}
+        />
+      </ResearchFocusProvider>
     </div>
   );
 }

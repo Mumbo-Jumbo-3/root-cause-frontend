@@ -28,7 +28,7 @@ function ReadOnlyHumanMessage({ message }: { message: Message }) {
   );
 }
 
-function ReadOnlyAIMessage({
+export function ReadOnlyAIMessage({
   message,
   turn,
   timeline,

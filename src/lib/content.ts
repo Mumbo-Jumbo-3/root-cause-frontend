@@ -1,3 +1,5 @@
+import type { AIMessage, ResearchTrace } from "@/lib/agent-types";
+
 export interface FeaturedQueryMeta {
   slug: string;
   query: string;
@@ -10,7 +12,8 @@ export interface FeaturedQueryMeta {
 }
 
 export interface FeaturedQuery extends FeaturedQueryMeta {
-  response_markdown: string;
+  /** The finished answer, as a thread saves it. */
+  answer: AIMessage & { research_trace: ResearchTrace };
 }
 
 export interface NutrientMeta {
