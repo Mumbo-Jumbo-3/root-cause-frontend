@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { PromptBox } from "@/components/prompt-box";
 import { MarkdownText } from "@/components/thread/markdown-text";
 import { fetchNutrient } from "@/lib/content";
 
@@ -33,12 +34,7 @@ export default async function NutrientPage({ params }: PageProps) {
             {nutrient.name}
           </h1>
 
-          <div className="border-border bg-muted/40 rounded-lg border px-4 py-3">
-            <p className="text-foreground text-base font-medium">Prompt</p>
-            <p className="text-muted-foreground mt-1 text-base leading-7">
-              {nutrient.prompt}
-            </p>
-          </div>
+          <PromptBox prompt={nutrient.prompt} />
         </section>
 
         <article className="prose-sm">
