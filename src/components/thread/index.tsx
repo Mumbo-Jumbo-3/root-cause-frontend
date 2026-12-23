@@ -258,7 +258,8 @@ export function Thread() {
   return (
     <>
       {threadId && (
-        <div className="absolute top-2 right-3 z-30">
+        // On phones this sits in the app header; on desktop, over the thread.
+        <div className="fixed top-2.5 right-3 z-40 sm:absolute sm:top-2 sm:z-30">
           <TooltipIconButton
             tooltip="Share"
             tooltipClassName="text-base font-bold"
@@ -286,7 +287,7 @@ export function Thread() {
           )}
           contentClassName={cn(
             "max-w-3xl mx-auto flex flex-col gap-4 w-full",
-            chatStarted && "pt-14 sm:pt-8 pb-16",
+            chatStarted && "pt-6 sm:pt-8 pb-16",
           )}
           content={
             <>

@@ -74,7 +74,7 @@ export function ReadOnlyMessages({ messages }: { messages: Message[] }) {
 
   return (
     <ResearchFocusProvider>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-14 pb-8 sm:pt-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-6 pb-8 sm:pt-8">
         {visible.map((message, idx) => {
           const turn = turns[idx];
           const timeline = timelines.get(turn) ?? null;

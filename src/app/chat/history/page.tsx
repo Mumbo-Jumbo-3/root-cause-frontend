@@ -22,7 +22,7 @@ function HistoryContent() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-14 pb-8 sm:pt-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-8 sm:pt-8">
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">History</h1>
         <div className="relative max-w-md">

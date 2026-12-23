@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 export function Dashboard({ children }: { children: ReactNode }) {
   return (
     <AppShell mainClassName="overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-16 pb-16 sm:px-7 sm:pt-12">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-16 sm:px-7 sm:pt-12">
         {children}
       </div>
     </AppShell>

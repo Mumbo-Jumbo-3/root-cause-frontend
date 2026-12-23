@@ -14,7 +14,7 @@ let backend: Mock;
 const server = createServer(async (req, res) => {
   const path = req.url!;
   const method = req.method!;
-  const isPublic = /^\/(featured|nutrients|v1\/creators)/.test(path);
+  const isPublic = /^\/(featured|nutrients|share|v1\/creators)/.test(path);
   if (
     !isPublic &&
     (req.headers.authorization !== "Bearer browser-session" ||
@@ -687,4 +687,54 @@ test("a featured page shows its prompt and cites sources like a thread", async (
   await expect(source).toBeHidden();
   await page.getByRole("button", { name: "Sources (1)" }).click();
   await expect(source).toBeVisible();
+});
+
+test("on phones the header stays on top while scrolling and opens the menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
+  const messages = [
+    { id: "1", type: "human", content: "Test" },
+    { id: "2", type: "ai", content: "Long answer.\n\n".repeat(80) },
+  ];
+  backend = ({ path }) => {
+    if (path === "/share/demo")
+      return { json: { share_id: "demo", title: "Demo", first_message: "Hi" } };
+    if (path === "/share/demo/state" || path === "/threads/t1/state")
+      return { json: { values: { messages } } };
+  };
+  const header = page.getByRole("banner");
+  for (const path of ["/about", "/chat?threadId=t1", "/share/demo"]) {
+    await page.goto(path);
+    if (path !== "/about")
+      await expect(page.getByText("Long answer.").last()).toBeAttached();
+    await page.mouse.move(180, 400);
+    for (const distance of [-20000, 20000, -900]) {
+      await page.mouse.wheel(0, distance);
+      await page.waitForTimeout(200);
+      expect(await header.boundingBox()).toMatchObject({ y: 0, height: 56 });
+      // Nothing from the page is painted over the bar.
+      expect(
+        await header.evaluate((el) =>
+          el.contains(document.elementFromPoint(220, 28)),
+        ),
+      ).toBe(true);
+    }
+    if (path.startsWith("/chat"))
+      await page.getByRole("button", { name: "Share" }).click({ trial: true });
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await expect(
+      page.getByRole("dialog").getByRole("link", { name: "Nutrients" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await expect(header).toBeVisible();
+  await page.goto("/chat?threadId=t1");
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+  await expect(header).toBeHidden();
 });

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReadOnlyMessages } from "@/components/thread/messages/read-only";
-import { RootCauseLogo } from "@/components/icons/root-cause";
+import { AppHeader } from "@/components/app-header";
 import type { Message } from "@/lib/agent-types";
 
 interface PageProps {
@@ -89,16 +88,11 @@ export default async function SharePage({ params }: PageProps) {
   if (!messages) notFound();
 
   return (
-    <div className="min-h-screen">
-      <Link
-        href="/chat"
-        className="fixed top-4 left-4 z-50 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <RootCauseLogo width={24} height={24} />
-        <span className="font-semibold">Root Cause</span>
-      </Link>
-
-      <ReadOnlyMessages messages={messages} />
+    <div className="flex h-dvh flex-col">
+      <AppHeader />
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        <ReadOnlyMessages messages={messages} />
+      </main>
     </div>
   );
 }
