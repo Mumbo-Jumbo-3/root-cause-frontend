@@ -30,8 +30,6 @@ export interface Finding {
   score?: number;
   /** Post date (YYYY-MM-DD) when known. */
   published_at?: string;
-  /** Posts linked by text similarity rather than cited by Grok. */
-  matched?: boolean;
 }
 
 /** A curated-archive chunk; shared by every step that retrieved it. */

@@ -279,19 +279,12 @@ function FindingRow({
                     : "No verified post links were returned for this finding."}
                 </p>
               ) : (
-                <>
-                  {finding.matched && (
-                    <p className="text-muted-foreground/80 text-xs">
-                      Matched to this finding by content
-                    </p>
-                  )}
-                  {finding.source_urls.map((url) => (
-                    <TweetEmbed
-                      key={url}
-                      url={url}
-                    />
-                  ))}
-                </>
+                finding.source_urls.map((url) => (
+                  <TweetEmbed
+                    key={url}
+                    url={url}
+                  />
+                ))
               )}
             </div>
           </motion.div>
