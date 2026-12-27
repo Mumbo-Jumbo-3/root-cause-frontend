@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     "How Root Cause researches a health question, step by step, and the sources it searches.",
 };
 
-// Keep both lists and the steps below in line with the backend's config.py and graph.py.
+// Keep both lists and the steps below in line with the backend's config.py, graph.py,
+// data_hub.py and replies.py.
 const trustedAccounts = [
   "helios_movement",
   "grimhood",
@@ -42,7 +43,7 @@ const steps: Step[] = [
   {
     title: "Understand the question",
     model: "Claude Haiku 5.5",
-    text: "A follow-up is first rewritten so it makes sense on its own. Every question is then expanded into a few short search queries. This step also spots women’s-health questions and questions about a specific creator. Small talk and requests to reword the last answer skip the research and get a direct reply.",
+    text: "A follow-up is first rewritten so it makes sense on its own. Every question is then expanded into a few short search queries. This step also spots women’s-health questions and questions about a specific creator. Small talk and requests to reword the last answer skip the research and get a direct reply. Questions from a connected agent are always researched.",
   },
   {
     title: "Search trusted sources",
@@ -66,7 +67,12 @@ const steps: Step[] = [
   {
     title: "Rank the evidence",
     model: "Voyage Rerank 2.5",
-    text: "The two sets of archive results are merged. A ranking model then scores every passage and post against your question and drops the weak matches. Up to 12 archive passages and 40 posts from the trusted accounts move on.",
+    text: "The two sets of archive results are merged. A ranking model then scores every passage and post against your question and drops the weak matches. Up to 12 archive passages move on, no more than 5 from any one work, along with up to 40 posts from the trusted accounts and 24 from the women’s-health accounts.",
+  },
+  {
+    title: "Read replies and quotes",
+    model: "Claude Haiku 5.5 · Sonnet 5.5",
+    text: "When a creator replies to or quotes someone else, Claude reads the exchange first. The answer gets the creator’s own words and the topic they were responding to, never the other person’s claims. The one exception is a claim the creator clearly agreed with: it is copied word for word and checked by a second model. Replies that make no health point are dropped.",
   },
   {
     title: "Check for gaps",
@@ -87,7 +93,7 @@ const steps: Step[] = [
   {
     title: "Write the answer",
     model: "Claude Sonnet 5.5",
-    text: "Claude writes one answer from the passages and posts, with citations that point to the text behind each claim. When sources conflict, it favors the more trusted one and explains the disagreement.",
+    text: "Claude writes one answer from the passages and posts, with citations that point to the text behind each claim. A point several creators make counts for more than one creator’s view, and a creator’s newer post wins over an older one they’ve moved on from. When sources disagree, the answer names who is on each side and says which advice it would follow and why.",
   },
   {
     title: "Pay the creators",
@@ -193,7 +199,8 @@ const sources: { title: string; content: ReactNode }[] = [
         <SourceLink href="https://expulsia.com/health/peat-index">
           Ray Peat
         </SourceLink>
-        , George Ferman, and Grimhood, plus guides to individual nutrients.
+        , George Ferman, and Grimhood, plus guides to individual nutrients,
+        supplements and peptides.
       </p>
     ),
   },
@@ -218,7 +225,15 @@ export default function AboutPage() {
       <p>
         Root Cause is an AI health agent. It researches your question in a
         curated archive and in posts from creators we trust, then writes an
-        answer that cites them.
+        answer that cites them. Ask in the chat here, or from Claude or ChatGPT
+        once you’ve{" "}
+        <Link
+          href="/connect"
+          className="text-primary hover:underline"
+        >
+          connected it
+        </Link>
+        .
       </p>
       <Section title="How your question gets answered">
         <Pipeline />
