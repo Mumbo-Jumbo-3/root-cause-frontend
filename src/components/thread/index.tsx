@@ -17,7 +17,7 @@ import { DO_NOT_RENDER_ID_PREFIX } from "@/lib/ensure-tool-responses";
 import type { Message } from "@/lib/agent-types";
 import { RootCauseLogo } from "../icons/root-cause";
 import { TooltipIconButton } from "./tooltip-icon-button";
-import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share2 } from "lucide-react";
+import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
 import Link from "next/link";
@@ -26,13 +26,13 @@ import { usd, authedFetch } from "@/lib/api";
 import { FeaturedShowcase } from "../featured/showcase";
 import { toast } from "sonner";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "../ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 
 function StickyToBottomContent(props: {
   content: ReactNode;
@@ -316,7 +316,7 @@ export function Thread() {
             {sharing ? (
               <LoaderCircle className="size-5 animate-spin" />
             ) : (
-              <Share2 className="size-5" />
+              <Share className="size-5" />
             )}
           </TooltipIconButton>
         </div>
@@ -400,6 +400,7 @@ export function Thread() {
                         isLoading={isLoading}
                         turn={turn}
                         timeline={timeline}
+                        onShare={threadId ? handleShare : undefined}
                       />
                     ),
                   );
@@ -554,25 +555,22 @@ export function Thread() {
         />
       </StickToBottom>
 
-      <Sheet
+      <Dialog
         open={shareSheetOpen && !!currentShareUrl}
         onOpenChange={setShareSheetOpen}
       >
-        <SheetContent
-          side="top"
-          className="mx-auto w-full max-w-lg gap-5 rounded-b-xl border-x"
-        >
-          <SheetHeader className="pr-12">
-            <SheetTitle className="text-2xl font-bold">Share</SheetTitle>
-            <SheetDescription>
-              Anyone with this link can view this conversation as it was when
-              you shared it. Questions you ask later stay private unless you
-              update the link.
-            </SheetDescription>
-          </SheetHeader>
+        <DialogContent className="gap-5">
+          <DialogHeader className="pr-12">
+            <DialogTitle className="text-2xl font-bold">Share</DialogTitle>
+            <DialogDescription>
+              Anyone with this link can view this conversation at the point you
+              shared it. Questions you ask later stay private unless you update
+              the link.
+            </DialogDescription>
+          </DialogHeader>
 
           {!!currentShare?.newQuestions && (
-            <div className="mx-4 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+            <div className="border-muted-foreground mx-4 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
               <span>
                 {currentShare.newQuestions === 1
                   ? "Your newest question isn't in this link."
@@ -584,6 +582,7 @@ export function Thread() {
                 size="sm"
                 disabled={sharing}
                 onClick={handleUpdateShare}
+                className="border-muted-foreground"
               >
                 <RefreshCw className="size-4" />
                 Update link
@@ -595,12 +594,12 @@ export function Thread() {
             <Input
               value={currentShareUrl ?? ""}
               readOnly
-              className="font-mono text-xs sm:text-sm"
+              className="border-muted-foreground font-mono text-xs sm:text-sm"
               onFocus={(e) => e.currentTarget.select()}
             />
           </div>
 
-          <SheetFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button
               type="button"
               onClick={handleCopyShareUrl}
@@ -614,24 +613,24 @@ export function Thread() {
                 type="button"
                 variant="outline"
                 onClick={handleNativeShare}
-                className="w-full"
+                className="border-muted-foreground w-full"
               >
-                <Share2 className="size-4" />
+                <Share className="size-4" />
                 Share
               </Button>
             )}
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={sharing}
               onClick={handleStopSharing}
-              className="text-destructive hover:text-destructive w-full sm:col-span-2"
+              className="border-destructive-foreground hover:bg-destructive/20 w-full text-white hover:text-white sm:col-span-2"
             >
               Stop sharing
             </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

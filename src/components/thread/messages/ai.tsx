@@ -1,7 +1,7 @@
 import { usd } from "@/lib/api";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Copy, CopyCheck } from "lucide-react";
+import { Copy, CopyCheck, Share } from "lucide-react";
 
 import type {
   AIMessage,
@@ -115,11 +115,14 @@ export function AssistantMessage({
   isLoading,
   turn,
   timeline,
+  onShare,
 }: {
   message: Message | undefined;
   isLoading: boolean;
   turn: number;
   timeline: StageTimelineState | null;
+  /** Opens the conversation's Share modal. */
+  onShare?: () => void;
 }) {
   const content = message?.content ?? [];
   const contentString = getContentString(content);
@@ -185,6 +188,16 @@ export function AssistantMessage({
                 content={contentString}
                 disabled={isLoading}
               />
+              {onShare && (
+                <TooltipIconButton
+                  onClick={onShare}
+                  variant="ghost"
+                  tooltip="Share"
+                  disabled={isLoading}
+                >
+                  <Share />
+                </TooltipIconButton>
+              )}
             </div>
           </>
         )}

@@ -718,7 +718,7 @@ test("a share link shows what it leaves out, updates on request and can be revok
   // The first share makes the link.
   await share.click();
   await expect(sheet.getByRole("textbox")).toHaveValue(/\/share\/s1$/);
-  await expect(sheet.getByText("as it was when you shared it")).toBeVisible();
+  await expect(sheet.getByText("at the point you shared it")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Update link" })).toBeHidden();
   expect(calls).toEqual(["GET", "POST"]);
   await page.keyboard.press("Escape");
@@ -733,10 +733,16 @@ test("a share link shows what it leaves out, updates on request and can be revok
   await expect(page.getByText("Link updated")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Update link" })).toBeHidden();
 
+  await page.keyboard.press("Escape");
+
+  // The Share button under an answer opens the same modal.
+  await page.getByText("Mostly.").hover();
+  await page.getByRole("button", { name: "Share" }).nth(1).click();
+  await expect(sheet.getByRole("textbox")).toHaveValue(/\/share\/s1$/);
   await sheet.getByRole("button", { name: "Stop sharing" }).click();
   await expect(page.getByText("Stopped sharing")).toBeVisible();
   await expect(sheet).toBeHidden();
-  expect(calls).toEqual(["GET", "POST", "GET", "POST", "DELETE"]);
+  expect(calls).toEqual(["GET", "POST", "GET", "POST", "GET", "DELETE"]);
 });
 
 test("on phones the header stays on top while scrolling and opens the menu", async ({
@@ -774,7 +780,10 @@ test("on phones the header stays on top while scrolling and opens the menu", asy
       ).toBe(true);
     }
     if (path.startsWith("/chat"))
-      await page.getByRole("button", { name: "Share" }).click({ trial: true });
+      await page
+        .getByRole("button", { name: "Share" })
+        .first()
+        .click({ trial: true });
     await page.getByRole("button", { name: "Open navigation" }).click();
     await expect(
       page.getByRole("dialog").getByRole("link", { name: "Nutrients" }),
@@ -785,6 +794,8 @@ test("on phones the header stays on top while scrolling and opens the menu", asy
   await page.setViewportSize({ width: 1280, height: 700 });
   await expect(header).toBeVisible();
   await page.goto("/chat?threadId=t1");
-  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Share" }).first(),
+  ).toBeVisible();
   await expect(header).toBeHidden();
 });
