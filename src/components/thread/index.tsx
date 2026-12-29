@@ -17,8 +17,7 @@ import { DO_NOT_RENDER_ID_PREFIX } from "@/lib/ensure-tool-responses";
 import type { Message } from "@/lib/agent-types";
 import { RootCauseLogo } from "../icons/root-cause";
 import { TooltipIconButton } from "./tooltip-icon-button";
-import { ArrowDown, Copy, LoaderCircle, Share2 } from "lucide-react";
-import { getContentString } from "./utils";
+import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share2 } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
 import Link from "next/link";
@@ -113,15 +112,42 @@ function isShareCanceled(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+interface ShareLink {
+  threadId: string;
+  url: string;
+  // Questions asked after the link was last shared, which it does not show.
+  newQuestions: number;
+}
+
+// GET reads the thread's link, POST shares the thread as it is now, DELETE revokes it.
+async function requestShare(
+  threadId: string,
+  method: "GET" | "POST" | "DELETE",
+): Promise<ShareLink | null> {
+  const res = await authedFetch(
+    `/api/threads/${encodeURIComponent(threadId)}/share`,
+    { method },
+  );
+  if (method !== "POST" && res.status === 404) return null;
+  if (!res.ok) throw new Error(`status ${res.status}`);
+  if (method === "DELETE") return null;
+  const body = (await res.json()) as {
+    share_id: string;
+    new_questions: number;
+  };
+  return {
+    threadId,
+    url: `${window.location.origin}/share/${body.share_id}`,
+    newQuestions: body.new_questions,
+  };
+}
+
 export function Thread() {
   const [threadId] = useQueryState("threadId");
   const [input, setInput] = useState("");
   const [sharing, setSharing] = useState(false);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
-  const [shareTarget, setShareTarget] = useState<{
-    threadId: string;
-    url: string;
-  } | null>(null);
+  const [share, setShare] = useState<ShareLink | null>(null);
   const [nativeShareAvailable, setNativeShareAvailable] = useState(false);
 
   const stream = useStreamContext();
@@ -130,8 +156,8 @@ export function Thread() {
   const isLoading = stream.isLoading;
   const stageTimeline = stream.stageTimeline;
   const hasStageEvents = stageTimeline.hasAny;
-  const currentShareUrl =
-    shareTarget?.threadId === threadId ? shareTarget.url : null;
+  const currentShare = share?.threadId === threadId ? share : null;
+  const currentShareUrl = currentShare?.url ?? null;
 
   const lastError = useRef<string | undefined>(undefined);
 
@@ -184,35 +210,54 @@ export function Thread() {
     setInput("");
   };
 
+  // Each open rereads the link, so the sheet always says what it leaves out.
   const handleShare = async () => {
-    if (!threadId || sharing) return;
-    if (currentShareUrl) {
-      setShareSheetOpen(true);
-      return;
-    }
-
-    const firstHuman = messages.find((m) => m.type === "human");
-    const firstMessage = firstHuman ? getContentString(firstHuman.content) : "";
-    const title = firstMessage.slice(0, 80) || "Health conversation";
-
+    if (!threadId || sharing || isLoading) return;
     setSharing(true);
     try {
-      const res = await authedFetch("/api/share-create", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          thread_id: threadId,
-          title,
-          first_message: firstMessage,
-        }),
-      });
-      if (!res.ok) throw new Error(`status ${res.status}`);
-      const { share_id } = (await res.json()) as { share_id: string };
-      const url = `${window.location.origin}/share/${share_id}`;
-      setShareTarget({ threadId, url });
+      const link =
+        (await requestShare(threadId, "GET")) ??
+        (await requestShare(threadId, "POST"));
+      setShare(link);
       setShareSheetOpen(true);
     } catch (err) {
       toast.error("Could not create share link", {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const handleUpdateShare = async () => {
+    if (!threadId || sharing) return;
+    setSharing(true);
+    try {
+      setShare(await requestShare(threadId, "POST"));
+      toast.success("Link updated", {
+        description: "It now shows the whole conversation.",
+      });
+    } catch (err) {
+      toast.error("Could not update link", {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const handleStopSharing = async () => {
+    if (!threadId || sharing) return;
+    setSharing(true);
+    try {
+      await requestShare(threadId, "DELETE");
+      setShare(null);
+      setShareSheetOpen(false);
+      toast.success("Stopped sharing", {
+        description: "Links to this conversation no longer work.",
+      });
+    } catch (err) {
+      toast.error("Could not stop sharing", {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -265,7 +310,7 @@ export function Thread() {
             tooltipClassName="text-base font-bold"
             variant="ghost"
             className="size-9 p-1.5"
-            disabled={sharing}
+            disabled={sharing || isLoading}
             onClick={handleShare}
           >
             {sharing ? (
@@ -520,9 +565,31 @@ export function Thread() {
           <SheetHeader className="pr-12">
             <SheetTitle className="text-2xl font-bold">Share</SheetTitle>
             <SheetDescription>
-              Anyone with this link can view this conversation.
+              Anyone with this link can view this conversation as it was when
+              you shared it. Questions you ask later stay private unless you
+              update the link.
             </SheetDescription>
           </SheetHeader>
+
+          {!!currentShare?.newQuestions && (
+            <div className="mx-4 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+              <span>
+                {currentShare.newQuestions === 1
+                  ? "Your newest question isn't in this link."
+                  : `Your ${currentShare.newQuestions} newest questions aren't in this link.`}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={sharing}
+                onClick={handleUpdateShare}
+              >
+                <RefreshCw className="size-4" />
+                Update link
+              </Button>
+            </div>
+          )}
 
           <div className="px-4">
             <Input
@@ -553,6 +620,15 @@ export function Thread() {
                 Share
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={sharing}
+              onClick={handleStopSharing}
+              className="text-destructive hover:text-destructive w-full sm:col-span-2"
+            >
+              Stop sharing
+            </Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>

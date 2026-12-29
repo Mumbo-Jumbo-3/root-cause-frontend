@@ -689,6 +689,56 @@ test("a featured page shows its prompt and cites sources like a thread", async (
   await expect(source).toBeVisible();
 });
 
+test("a share link shows what it leaves out, updates on request and can be revoked", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
+  const messages = [
+    { id: "1", type: "human", content: "Is zinc safe?" },
+    { id: "2", type: "ai", content: "Mostly." },
+  ];
+  let link: { share_id: string; new_questions: number } | null = null;
+  const calls: string[] = [];
+  backend = ({ path, method }) => {
+    if (path === "/threads/t1/state") return { json: { values: { messages } } };
+    if (path !== "/threads/t1/share") return;
+    calls.push(method);
+    if (method === "POST") link = { share_id: "s1", new_questions: 0 };
+    if (method === "DELETE") link = null;
+    if (method === "DELETE") return { status: 204 };
+    return link ? { json: link } : { status: 404 };
+  };
+  await page.goto("/chat?threadId=t1");
+  await expect(page.getByText("Mostly.")).toBeVisible();
+  const share = page.getByRole("button", { name: "Share" }).first();
+  const sheet = page.getByRole("dialog");
+
+  // The first share makes the link.
+  await share.click();
+  await expect(sheet.getByRole("textbox")).toHaveValue(/\/share\/s1$/);
+  await expect(sheet.getByText("as it was when you shared it")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Update link" })).toBeHidden();
+  expect(calls).toEqual(["GET", "POST"]);
+  await page.keyboard.press("Escape");
+
+  // Later questions stay out until the owner updates the link.
+  link!.new_questions = 2;
+  await share.click();
+  await expect(
+    sheet.getByText("Your 2 newest questions aren't in this link."),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: "Update link" }).click();
+  await expect(page.getByText("Link updated")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Update link" })).toBeHidden();
+
+  await sheet.getByRole("button", { name: "Stop sharing" }).click();
+  await expect(page.getByText("Stopped sharing")).toBeVisible();
+  await expect(sheet).toBeHidden();
+  expect(calls).toEqual(["GET", "POST", "GET", "POST", "DELETE"]);
+});
+
 test("on phones the header stays on top while scrolling and opens the menu", async ({
   page,
 }) => {
