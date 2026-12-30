@@ -14,7 +14,7 @@ const dmSans = DM_Sans({
 });
 
 const description =
-  "Root Cause aggregates the opinions of 15 curated health experts to answer your questions.";
+  "We aggregate the opinions of curated health experts to answer your questions.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

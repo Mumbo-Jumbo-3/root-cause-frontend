@@ -83,7 +83,7 @@ test("guests can browse guides and write a question, but asking and account hist
   await expect(page.getByText("Browse this guide").first()).toBeVisible();
   await expect(
     page.getByRole("heading", {
-      name: "Health knowledge from trusted sources.",
+      name: "Health knowledge from trusted sources",
     }),
   ).toBeVisible();
   await page.getByRole("textbox").fill("Why am I tired?");

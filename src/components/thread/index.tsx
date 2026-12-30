@@ -485,16 +485,16 @@ export function Thread() {
                     height={64}
                   />
                   <h1 className="text-center text-xl font-bold tracking-tight text-balance sm:text-3xl">
-                    Health knowledge from trusted sources.
+                    Health knowledge from trusted sources
                   </h1>
                   <p className="text-muted-foreground -mt-1 max-w-xl text-center text-sm text-balance sm:-mt-1.5 sm:text-lg">
-                    Root Cause aggregates the opinions of 15 curated health
-                    experts to answer your questions.
+                    We aggregate the opinions of curated health experts to
+                    answer your questions.
                   </p>
                 </div>
 
                 <div className="flex w-full min-w-0 flex-col items-center gap-2">
-                  <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+                  <h2 className="text-foreground text-xs font-medium tracking-widest uppercase">
                     Real answers, with sources
                   </h2>
                   <FeaturedShowcase />
