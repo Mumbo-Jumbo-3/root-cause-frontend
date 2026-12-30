@@ -129,6 +129,13 @@ export const TIMELINE_SPEC: StageSpec[] = [
     conditional: true,
   },
   {
+    // Frontend-only: the model thinks before its first word, so this runs from the
+    // synthesize step's start to the first answer token.
+    id: "weigh",
+    label: "Weighing the evidence",
+    description: "Where sources agree, where they conflict, and what's missing",
+  },
+  {
     id: "synthesize",
     label: "Writing the answer",
     description: "Composing a grounded response",
@@ -150,6 +157,7 @@ export interface StageTimelineState {
 export type StageTimelineAction =
   | { type: "reset" }
   | { type: "phase"; event: PhaseEvent; now?: number }
+  | { type: "answer_started"; now?: number }
   | { type: "mark_completed_all"; now?: number };
 
 function buildInitial(): StageTimelineState {
@@ -267,9 +275,45 @@ export function stageTimelineReducer(
         unrestrictedUsed,
       };
       if (event.phase === "synthesize" && event.status === "started") {
-        next = { ...next, completedAt: next.completedAt ?? now };
+        // Weighing runs until the first answer token; writing starts then.
+        next = {
+          ...next,
+          completedAt: next.completedAt ?? now,
+          stages: {
+            ...next.stages,
+            synthesize: { ...nextStages.synthesize, status: "pending", startedAt: undefined },
+            weigh: { ...next.stages.weigh, status: "running", startedAt: now },
+          },
+        };
+      } else if (event.phase === "synthesize" && event.status === "completed") {
+        const weigh = next.stages.weigh;
+        next = {
+          ...next,
+          stages: {
+            ...next.stages,
+            weigh: {
+              ...weigh,
+              status: "completed",
+              startedAt: weigh.startedAt ?? now,
+              completedAt: weigh.completedAt ?? now,
+            },
+          },
+        };
       }
       return recomputeGroup(next);
+    }
+    case "answer_started": {
+      const now = action.now ?? Date.now();
+      const { weigh, synthesize } = state.stages;
+      if (weigh.status !== "running") return state;
+      return {
+        ...state,
+        stages: {
+          ...state.stages,
+          weigh: { ...weigh, status: "completed", completedAt: now },
+          synthesize: { ...synthesize, status: "running", startedAt: now },
+        },
+      };
     }
     case "mark_completed_all": {
       const now = action.now ?? Date.now();
@@ -400,6 +444,7 @@ export interface StageTimelineHandle {
   applyPhase: (event: PhaseEvent) => void;
   reset: () => void;
   finalize: () => void;
+  answerStarted: () => void;
 }
 
 export function useStageTimeline(): StageTimelineHandle {
@@ -410,6 +455,7 @@ export function useStageTimeline(): StageTimelineHandle {
   }, []);
   const reset = useCallback(() => dispatch({ type: "reset" }), []);
   const finalize = useCallback(() => dispatch({ type: "mark_completed_all" }), []);
+  const answerStarted = useCallback(() => dispatch({ type: "answer_started" }), []);
 
-  return { state, applyPhase, reset, finalize };
+  return { state, applyPhase, reset, finalize, answerStarted };
 }

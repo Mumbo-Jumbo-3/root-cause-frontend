@@ -328,6 +328,7 @@ function useAgentStream(config: {
                   citations: [...streamCitations],
                 };
                 if (!seenToken) {
+                  stageTimeline.answerStarted();
                   streamLog("first token", {
                     assistantId,
                     chars: chunk.length,
