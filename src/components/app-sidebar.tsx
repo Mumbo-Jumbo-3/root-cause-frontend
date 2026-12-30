@@ -132,7 +132,7 @@ export function AppSidebar({
           )}
         >
           <Plus className="size-5 shrink-0" />
-          {!collapsed && <span className="whitespace-nowrap">New chat</span>}
+          {!collapsed && <span className="whitespace-nowrap">Chat</span>}
         </button>
 
         {navLinks.map(({ href, label, icon: Icon }) => {
