@@ -15,7 +15,6 @@ import {
 import { HumanMessage } from "./messages/human";
 import { DO_NOT_RENDER_ID_PREFIX } from "@/lib/ensure-tool-responses";
 import type { Message } from "@/lib/agent-types";
-import { RootCauseLogo } from "../icons/root-cause";
 import { TooltipIconButton } from "./tooltip-icon-button";
 import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share } from "lucide-react";
 import { useQueryState } from "nuqs";
@@ -479,11 +478,6 @@ export function Thread() {
             {!chatStarted && (
               <div className="flex w-full max-w-3xl min-w-0 flex-col items-center gap-6 sm:gap-8">
                 <div className="flex w-full min-w-0 flex-col items-center gap-2 sm:gap-3">
-                  <RootCauseLogo
-                    className="size-12 sm:size-16"
-                    width={64}
-                    height={64}
-                  />
                   <h1 className="text-center text-xl font-bold tracking-tight text-balance sm:text-3xl">
                     Health knowledge from trusted sources
                   </h1>
@@ -494,8 +488,8 @@ export function Thread() {
                 </div>
 
                 <div className="flex w-full min-w-0 flex-col items-center gap-2">
-                  <h2 className="text-foreground text-xs font-medium tracking-widest uppercase">
-                    Real answers, with sources
+                  <h2 className="text-foreground text-sm font-medium tracking-widest uppercase">
+                    Real answers
                   </h2>
                   <FeaturedShowcase />
                 </div>
