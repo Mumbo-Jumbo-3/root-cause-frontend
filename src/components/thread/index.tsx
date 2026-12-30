@@ -477,7 +477,7 @@ export function Thread() {
             )}
           >
             {!chatStarted && (
-              <div className="flex w-full max-w-3xl min-w-0 flex-col items-center gap-3 sm:gap-6">
+              <div className="flex w-full max-w-3xl min-w-0 flex-col items-center gap-6 sm:gap-8">
                 <div className="flex w-full min-w-0 flex-col items-center gap-2 sm:gap-3">
                   <RootCauseLogo
                     className="size-12 sm:size-16"
