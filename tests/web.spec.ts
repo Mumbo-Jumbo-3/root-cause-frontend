@@ -157,13 +157,13 @@ test("chat shows the exact charge and creator share then prompts for a top-up on
   };
   await page.goto("/chat");
   await page.getByRole("textbox").fill("Test");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Ask" }).click();
   await expect(
     page.getByText("$0.080002 · $0.040001 to creators"),
   ).toBeVisible();
   await expect(page.getByText("$0.21").first()).toBeVisible();
   await page.getByRole("textbox").fill("More");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Ask" }).click();
   await expect(
     page
       .getByRole("alert")
@@ -646,7 +646,7 @@ test("an answer's sources start collapsed and can be expanded and collapsed", as
   };
   await page.goto("/chat");
   await page.getByRole("textbox").fill("Test");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Ask" }).click();
   const toggle = page.getByRole("button", { name: "Sources (1)" });
   const source = page.getByRole("link", { name: "Open post on X" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -743,6 +743,59 @@ test("a share link shows what it leaves out, updates on request and can be revok
   await expect(page.getByText("Stopped sharing")).toBeVisible();
   await expect(sheet).toBeHidden();
   expect(calls).toEqual(["GET", "POST", "GET", "POST", "GET", "DELETE"]);
+});
+
+test("a thread opens on its last question and asking pins the new one instead of following the answer", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
+  const history = [
+    { id: "1", type: "human", content: "First question" },
+    { id: "2", type: "ai", content: "Old answer.\n\n".repeat(60) },
+    { id: "3", type: "human", content: "Last question" },
+    { id: "4", type: "ai", content: "Last answer.\n\n".repeat(60) },
+  ];
+  backend = ({ path }) => {
+    if (path === "/threads/t1/state")
+      return { json: { values: { messages: history } } };
+    if (path === "/runs/stream") {
+      const messages = [
+        ...history,
+        { id: "5", type: "human", content: "New question" },
+        { id: "6", type: "ai", content: "New answer.\n\n".repeat(60) },
+      ];
+      return {
+        stream:
+          "event: values\ndata: " +
+          JSON.stringify({ messages }) +
+          "\n\nevent: done\ndata: {}\n\n",
+      };
+    }
+  };
+  // Distance from the top of the thread's view to a question.
+  const topOf = (text: string) =>
+    page.evaluate((text) => {
+      const view = document.querySelector(".overflow-y-scroll")!;
+      const question = [...document.querySelectorAll("[data-question]")].find(
+        (el) => el.textContent?.includes(text),
+      )!;
+      return (
+        question.getBoundingClientRect().top - view.getBoundingClientRect().top
+      );
+    }, text);
+  await page.goto("/chat?threadId=t1");
+  await expect(page.getByText("Last answer.").last()).toBeAttached();
+  await expect.poll(() => topOf("Last question")).toBeLessThan(40);
+  await page.getByPlaceholder("Your health question...").fill("New question");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await expect(page.getByText("New answer.").last()).toBeAttached();
+  await expect.poll(() => topOf("New question")).toBeLessThan(40);
+  expect(await topOf("New question")).toBeGreaterThanOrEqual(0);
+  await expect(
+    page.getByRole("button", { name: "Scroll to bottom" }),
+  ).toBeVisible();
 });
 
 test("on phones the header stays on top while scrolling and opens the menu", async ({

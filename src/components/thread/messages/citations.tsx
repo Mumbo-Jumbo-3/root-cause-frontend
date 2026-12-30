@@ -149,6 +149,7 @@ export function CitationChip({
   const { jumpTo } = useResearchFocus();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const cite = research?.citations[index];
   const evidence =
@@ -179,6 +180,7 @@ export function CitationChip({
     >
       <PopoverTrigger asChild>
         <button
+          ref={triggerRef}
           type="button"
           aria-label={
             summary ? `Source ${number}: ${summary.title}` : `Source ${number}`
@@ -205,6 +207,15 @@ export function CitationChip({
       <PopoverContent
         side="top"
         onOpenAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => {
+          // Radix refocuses the chip, which scrolls the thread back to it, e.g.
+          // when a hover card closes after content slid under the pointer.
+          // Return focus only if it would be lost, and never scroll for it.
+          e.preventDefault();
+          if (document.activeElement === document.body) {
+            triggerRef.current?.focus({ preventScroll: true });
+          }
+        }}
         onPointerEnter={cancelClose}
         onPointerLeave={scheduleClose}
       >

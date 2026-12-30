@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useStreamContext } from "@/providers/Stream";
@@ -19,7 +19,7 @@ import { RootCauseLogo } from "../icons/root-cause";
 import { TooltipIconButton } from "./tooltip-icon-button";
 import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share } from "lucide-react";
 import { useQueryState } from "nuqs";
-import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
+import { useThreadScroll } from "./use-thread-scroll";
 import Link from "next/link";
 import { useBalance } from "@/providers/Account";
 import { usd, authedFetch } from "@/lib/api";
@@ -33,49 +33,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-
-function StickyToBottomContent(props: {
-  content: ReactNode;
-  footer?: ReactNode;
-  className?: string;
-  contentClassName?: string;
-}) {
-  const context = useStickToBottomContext();
-  return (
-    <div
-      // eslint-disable-next-line react-hooks/refs -- passing ref object to ref prop, not reading .current
-      ref={context.scrollRef}
-      style={{ width: "100%", height: "100%" }}
-      className={props.className}
-    >
-      <div
-        // eslint-disable-next-line react-hooks/refs -- passing ref object to ref prop, not reading .current
-        ref={context.contentRef}
-        className={props.contentClassName}
-      >
-        {props.content}
-      </div>
-
-      {props.footer}
-    </div>
-  );
-}
-
-function ScrollToBottom(props: { className?: string }) {
-  const { isAtBottom, scrollToBottom } = useStickToBottomContext();
-
-  if (isAtBottom) return null;
-  return (
-    <Button
-      variant="outline"
-      className={props.className}
-      onClick={() => scrollToBottom()}
-    >
-      <ArrowDown className="h-4 w-4" />
-      <span>Scroll to bottom</span>
-    </Button>
-  );
-}
 
 async function copyTextToClipboard(value: string) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -161,6 +118,38 @@ export function Thread() {
 
   const lastError = useRef<string | undefined>(undefined);
 
+  // The view never follows a streaming answer. Asking pins the new question to
+  // the top; opening a saved thread pins its last question.
+  const {
+    scrollRef,
+    contentRef,
+    footerRef,
+    spacerRef,
+    isAtBottom,
+    pinLastQuestion,
+    scrollToBottom,
+  } = useThreadScroll();
+  const pinOnAsk = useRef(false);
+  const seenThreadId = useRef<string | null | undefined>(undefined);
+  const awaitingThread = useRef<{ stale: Message[] } | null>(null);
+  useLayoutEffect(() => {
+    if (threadId !== seenThreadId.current) {
+      seenThreadId.current = threadId;
+      // A thread this page just created by asking has nothing to load.
+      awaitingThread.current =
+        threadId && !isLoading ? { stale: messages } : null;
+    }
+    if (pinOnAsk.current) {
+      if (pinLastQuestion("smooth")) pinOnAsk.current = false;
+      return;
+    }
+    const awaiting = awaitingThread.current;
+    if (awaiting && messages.length && messages !== awaiting.stale) {
+      awaitingThread.current = null;
+      pinLastQuestion("auto");
+    }
+  }, [threadId, messages, isLoading, pinLastQuestion]);
+
   useEffect(() => {
     setNativeShareAvailable(typeof navigator.share === "function");
   }, []);
@@ -198,6 +187,7 @@ export function Thread() {
       content: input,
     };
 
+    pinOnAsk.current = true;
     stream.submit(
       { messages: [newHumanMessage] },
       {
@@ -322,238 +312,248 @@ export function Thread() {
         </div>
       )}
 
-      <StickToBottom className="relative min-h-0 flex-1 overflow-hidden">
-        <StickyToBottomContent
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          ref={scrollRef}
           className={cn(
             "[&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 absolute inset-0 overflow-y-scroll px-4 [scrollbar-gutter:stable_both-edges] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent",
             !chatStarted && "flex flex-col items-stretch justify-center",
             chatStarted &&
               "grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]",
           )}
-          contentClassName={cn(
-            "max-w-3xl mx-auto flex flex-col gap-4 w-full",
-            chatStarted && "pt-6 sm:pt-8 pb-16",
-          )}
-          content={
-            <>
-              {(() => {
-                const visible = messages.filter(
-                  (m) => !m.id?.startsWith(DO_NOT_RENDER_ID_PREFIX),
-                );
-                const lastHumanIdx = (() => {
-                  for (let i = visible.length - 1; i >= 0; i--) {
-                    if (visible[i].type === "human") return i;
-                  }
-                  return -1;
-                })();
-                const assistantStartedAfterLastHuman =
-                  lastHumanIdx >= 0 &&
-                  visible
-                    .slice(lastHumanIdx + 1)
-                    .some((message) => message.type === "ai");
-                const showFallbackLoader =
-                  isLoading &&
-                  !assistantStartedAfterLastHuman &&
-                  !hasStageEvents;
-                const timelineCollapsed =
-                  assistantStartedAfterLastHuman || !isLoading;
-
-                // Each turn shows its own trace: the live one for the latest
-                // run in this session, otherwise the trace saved on its answer.
-                const timelines = new Map<number, StageTimelineState>();
-                let turn = -1;
-                visible.forEach((message) => {
-                  if (message.type === "human") turn += 1;
-                  else if (
-                    message.type === "ai" &&
-                    message.research_trace &&
-                    !timelines.has(turn)
-                  ) {
-                    timelines.set(
-                      turn,
-                      cachedTimelineFromTrace(message.research_trace),
-                    );
-                  }
-                });
-                const lastTurn = turn;
-                if (hasStageEvents && lastHumanIdx >= 0) {
-                  timelines.set(lastTurn, stageTimeline);
+        >
+          <div
+            ref={contentRef}
+            className={cn(
+              "mx-auto flex w-full max-w-3xl flex-col gap-4",
+              chatStarted && "pt-6 pb-16 sm:pt-8",
+            )}
+          >
+            {(() => {
+              const visible = messages.filter(
+                (m) => !m.id?.startsWith(DO_NOT_RENDER_ID_PREFIX),
+              );
+              const lastHumanIdx = (() => {
+                for (let i = visible.length - 1; i >= 0; i--) {
+                  if (visible[i].type === "human") return i;
                 }
+                return -1;
+              })();
+              const assistantStartedAfterLastHuman =
+                lastHumanIdx >= 0 &&
+                visible
+                  .slice(lastHumanIdx + 1)
+                  .some((message) => message.type === "ai");
+              const showFallbackLoader =
+                isLoading && !assistantStartedAfterLastHuman && !hasStageEvents;
+              const timelineCollapsed =
+                assistantStartedAfterLastHuman || !isLoading;
 
-                const rendered: ReactNode[] = [];
-                turn = -1;
-                visible.forEach((message, index) => {
-                  if (message.type === "human") turn += 1;
-                  const timeline = timelines.get(turn) ?? null;
-                  rendered.push(
-                    message.type === "human" ? (
-                      <HumanMessage
-                        key={message.id || `${message.type}-${index}`}
-                        message={message}
-                        isLoading={isLoading}
-                        isFollowUp={index > 0}
-                      />
-                    ) : (
-                      <AssistantMessage
-                        key={message.id || `${message.type}-${index}`}
-                        message={message}
-                        isLoading={isLoading}
-                        turn={turn}
-                        timeline={timeline}
-                        onShare={threadId ? handleShare : undefined}
-                      />
-                    ),
+              // Each turn shows its own trace: the live one for the latest
+              // run in this session, otherwise the trace saved on its answer.
+              const timelines = new Map<number, StageTimelineState>();
+              let turn = -1;
+              visible.forEach((message) => {
+                if (message.type === "human") turn += 1;
+                else if (
+                  message.type === "ai" &&
+                  message.research_trace &&
+                  !timelines.has(turn)
+                ) {
+                  timelines.set(
+                    turn,
+                    cachedTimelineFromTrace(message.research_trace),
                   );
-                  if (message.type === "human" && timeline) {
-                    const isLive = turn === lastTurn && hasStageEvents;
-                    rendered.push(
-                      <StageTimeline
-                        key={
-                          isLive ? "stage-timeline" : `stage-timeline-${turn}`
-                        }
-                        state={timeline}
-                        turn={turn}
-                        defaultCollapsed={isLive ? timelineCollapsed : true}
-                      />,
-                    );
-                  }
-                });
-                return (
-                  <>
-                    {rendered}
-                    {stream.minimumBalance && (
-                      <div
-                        role="alert"
-                        className="bg-card/60 border-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
-                      >
-                        <div>
-                          <strong className="text-muted-foreground">
-                            More credits needed
-                          </strong>
-                          <p className="text-sm">
-                            You need {usd(stream.minimumBalance)} to start
-                            research. You weren’t charged.
-                          </p>
-                        </div>
-                        <Button asChild>
-                          <Link href="/billing">Add credits</Link>
-                        </Button>
-                      </div>
-                    )}
-                    <AnimatePresence>
-                      {showFallbackLoader && (
-                        <motion.div
-                          key="loading"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                        >
-                          <AssistantMessageLoading />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </>
+                }
+              });
+              const lastTurn = turn;
+              if (hasStageEvents && lastHumanIdx >= 0) {
+                timelines.set(lastTurn, stageTimeline);
+              }
+
+              const rendered: ReactNode[] = [];
+              turn = -1;
+              visible.forEach((message, index) => {
+                if (message.type === "human") turn += 1;
+                const timeline = timelines.get(turn) ?? null;
+                rendered.push(
+                  message.type === "human" ? (
+                    <HumanMessage
+                      key={message.id || `${message.type}-${index}`}
+                      message={message}
+                      isLoading={isLoading}
+                      isFollowUp={index > 0}
+                    />
+                  ) : (
+                    <AssistantMessage
+                      key={message.id || `${message.type}-${index}`}
+                      message={message}
+                      isLoading={isLoading}
+                      turn={turn}
+                      timeline={timeline}
+                      onShare={threadId ? handleShare : undefined}
+                    />
+                  ),
                 );
-              })()}
-            </>
-          }
-          footer={
+                if (message.type === "human" && timeline) {
+                  const isLive = turn === lastTurn && hasStageEvents;
+                  rendered.push(
+                    <StageTimeline
+                      key={isLive ? "stage-timeline" : `stage-timeline-${turn}`}
+                      state={timeline}
+                      turn={turn}
+                      defaultCollapsed={isLive ? timelineCollapsed : true}
+                    />,
+                  );
+                }
+              });
+              return (
+                <>
+                  {rendered}
+                  {stream.minimumBalance && (
+                    <div
+                      role="alert"
+                      className="bg-card/60 border-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+                    >
+                      <div>
+                        <strong className="text-muted-foreground">
+                          More credits needed
+                        </strong>
+                        <p className="text-sm">
+                          You need {usd(stream.minimumBalance)} to start
+                          research. You weren’t charged.
+                        </p>
+                      </div>
+                      <Button asChild>
+                        <Link href="/billing">Add credits</Link>
+                      </Button>
+                    </div>
+                  )}
+                  <AnimatePresence>
+                    {showFallbackLoader && (
+                      <motion.div
+                        key="loading"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                      >
+                        <AssistantMessageLoading />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              );
+            })()}
+            {/* Room for the newest question to reach the top; -mt-4 undoes the gap. */}
+            <div
+              ref={spacerRef}
+              aria-hidden
+              className="-mt-4 shrink-0"
+            />
+          </div>
+          <div
+            ref={footerRef}
+            className={cn(
+              "bg-background flex flex-col items-center",
+              chatStarted ? "sticky bottom-0 gap-8" : "gap-3 sm:gap-8",
+            )}
+          >
+            {!chatStarted && (
+              <div className="flex w-full max-w-3xl min-w-0 flex-col items-center gap-3 sm:gap-6">
+                <div className="flex w-full min-w-0 flex-col items-center gap-2 sm:gap-3">
+                  <RootCauseLogo
+                    className="size-12 sm:size-16"
+                    width={64}
+                    height={64}
+                  />
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+                    Root Cause
+                  </h1>
+                  <p className="text-muted-foreground -mt-1 text-center text-base sm:-mt-2 sm:text-lg">
+                    Get health knowledge from trusted sources
+                  </p>
+                </div>
+
+                <FeaturedShowcase />
+              </div>
+            )}
+
+            {chatStarted && !isAtBottom && (
+              <Button
+                variant="outline"
+                className="animate-in fade-in-0 zoom-in-95 absolute bottom-full left-1/2 mb-4 -translate-x-1/2"
+                onClick={scrollToBottom}
+              >
+                <ArrowDown className="h-4 w-4" />
+                <span>Scroll to bottom</span>
+              </Button>
+            )}
+
             <div
               className={cn(
-                "bg-background flex flex-col items-center",
-                chatStarted ? "sticky bottom-0 gap-8" : "gap-3 sm:gap-8",
+                "bg-muted border-primary relative z-10 mx-auto w-full max-w-3xl rounded-2xl border-2 border-solid shadow-xs transition-all",
+                chatStarted && "mb-8",
               )}
             >
-              {!chatStarted && (
-                <div className="flex w-full max-w-3xl min-w-0 flex-col items-center gap-3 sm:gap-6">
-                  <div className="flex w-full min-w-0 flex-col items-center gap-2 sm:gap-3">
-                    <RootCauseLogo
-                      className="size-12 sm:size-16"
-                      width={64}
-                      height={64}
-                    />
-                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      Root Cause
-                    </h1>
-                    <p className="text-muted-foreground -mt-1 text-center text-base sm:-mt-2 sm:text-lg">
-                      Get health knowledge from trusted sources
-                    </p>
-                  </div>
-
-                  <FeaturedShowcase />
-                </div>
-              )}
-
-              {chatStarted && (
-                <ScrollToBottom className="animate-in fade-in-0 zoom-in-95 absolute bottom-full left-1/2 mb-4 -translate-x-1/2" />
-              )}
-
-              <div
-                className={cn(
-                  "bg-muted border-primary relative z-10 mx-auto w-full max-w-3xl rounded-2xl border-2 border-solid shadow-xs transition-all",
-                  chatStarted && "mb-8",
-                )}
+              <form
+                onSubmit={handleSubmit}
+                className="mx-auto flex max-w-3xl flex-col"
               >
-                <form
-                  onSubmit={handleSubmit}
-                  className="mx-auto flex max-w-3xl flex-col"
-                >
-                  <textarea
-                    rows={1}
-                    maxLength={8000}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (
-                        e.key === "Enter" &&
-                        !e.shiftKey &&
-                        !e.metaKey &&
-                        !e.nativeEvent.isComposing
-                      ) {
-                        e.preventDefault();
-                        const el = e.target as HTMLElement | undefined;
-                        const form = el?.closest("form");
-                        form?.requestSubmit();
-                      }
-                    }}
-                    placeholder="Type your message..."
-                    className="field-sizing-content max-h-36 min-h-10 resize-none border-none bg-transparent px-3.5 pt-3.5 pb-1 leading-6 shadow-none ring-0 outline-none focus:ring-0 focus:outline-none"
-                  />
+                <textarea
+                  rows={1}
+                  maxLength={8000}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.metaKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      const el = e.target as HTMLElement | undefined;
+                      const form = el?.closest("form");
+                      form?.requestSubmit();
+                    }
+                  }}
+                  placeholder="Your health question..."
+                  className="field-sizing-content max-h-36 min-h-10 resize-none border-none bg-transparent px-3.5 pt-3.5 pb-1 leading-6 shadow-none ring-0 outline-none focus:ring-0 focus:outline-none"
+                />
 
-                  <div className="flex items-center gap-6 p-2 pt-1">
-                    {balance && (
-                      <Link
-                        href="/billing"
-                        className="text-primary px-2 text-sm tabular-nums hover:underline"
-                      >
-                        {usd(balance.total_balance_usd)} available
-                      </Link>
-                    )}
-                    {stream.isLoading ? (
-                      <Button
-                        key="stop"
-                        onClick={() => stream.stop()}
-                        className="ml-auto"
-                      >
-                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                        Cancel
-                      </Button>
-                    ) : (
-                      <Button
-                        type="submit"
-                        className="bg-primary ml-auto shadow-md transition-all"
-                        disabled={isLoading || !input.trim()}
-                      >
-                        Send
-                      </Button>
-                    )}
-                  </div>
-                </form>
-              </div>
+                <div className="flex items-center gap-6 p-2 pt-1">
+                  {balance && (
+                    <Link
+                      href="/billing"
+                      className="text-primary px-2 text-sm tabular-nums hover:underline"
+                    >
+                      {usd(balance.total_balance_usd)} available
+                    </Link>
+                  )}
+                  {stream.isLoading ? (
+                    <Button
+                      key="stop"
+                      onClick={() => stream.stop()}
+                      className="ml-auto"
+                    >
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                      Cancel
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      className="bg-primary ml-auto shadow-md transition-all"
+                      disabled={isLoading || !input.trim()}
+                    >
+                      Ask
+                    </Button>
+                  )}
+                </div>
+              </form>
             </div>
-          }
-        />
-      </StickToBottom>
+          </div>
+        </div>
+      </div>
 
       <Dialog
         open={shareSheetOpen && !!currentShareUrl}

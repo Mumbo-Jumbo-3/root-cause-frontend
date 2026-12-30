@@ -16,6 +16,7 @@ export function HumanMessage({
 
   return (
     <div
+      data-question
       className={cn(
         "group ml-auto flex max-w-[85%] items-center gap-2",
         isFollowUp && "mt-4",

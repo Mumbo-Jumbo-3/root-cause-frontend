@@ -201,6 +201,9 @@ export function StageTimeline({
   const [focus, setFocus] = useState<ResearchFocusTarget | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const { request } = useResearchFocus();
+  // A timeline remounts when a new question starts (its key changes); it must
+  // not replay a citation jump that was already handled before it mounted.
+  const requestAtMount = useRef(request);
 
   // Auto-collapse once the run winds down to a stable summary form.
   useEffect(() => {
@@ -216,7 +219,8 @@ export function StageTimeline({
 
   // A citation in this turn's answer asked to reveal its evidence.
   useEffect(() => {
-    if (!request || request.turn !== turn) return;
+    if (!request || request === requestAtMount.current) return;
+    if (request.turn !== turn) return;
     const evidence = findEvidence(state, request.target.id);
     if (!evidence) return;
     setFollowing(false);
