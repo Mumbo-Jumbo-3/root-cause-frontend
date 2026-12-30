@@ -9,7 +9,7 @@ import { FeaturedCardSkeleton } from "./card-skeleton";
 
 const DRIFT_PX_PER_SEC = 30;
 // Drift resumes this long after the last touch, swipe, click or hover.
-const IDLE_RESUME_MS = 4000;
+const IDLE_RESUME_MS = 2000;
 // A scroll is "done" when no scroll event arrives for this long.
 const SCROLL_IDLE_MS = 140;
 // Copies of the list rendered side by side; the middle one is "home" and the
