@@ -542,7 +542,7 @@ export function Thread() {
                   ) : (
                     <Button
                       type="submit"
-                      className="bg-primary ml-auto shadow-md transition-all"
+                      className="bg-primary ml-auto px-5 text-base font-bold shadow-md transition-all"
                       disabled={isLoading || !input.trim()}
                     >
                       Ask
