@@ -21,6 +21,7 @@ import { ArrowDown, Copy, LoaderCircle, RefreshCw, Share } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useThreadScroll } from "./use-thread-scroll";
 import Link from "next/link";
+import { usePrivy } from "@privy-io/react-auth";
 import { useBalance } from "@/providers/Account";
 import { usd, authedFetch } from "@/lib/api";
 import { FeaturedShowcase } from "../featured/showcase";
@@ -69,6 +70,9 @@ function isShareCanceled(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+// A guest's question, kept while they sign in (which may leave the page).
+const DRAFT_KEY = "root-cause:draft";
+
 interface ShareLink {
   threadId: string;
   url: string;
@@ -108,7 +112,16 @@ export function Thread() {
   const [nativeShareAvailable, setNativeShareAvailable] = useState(false);
 
   const stream = useStreamContext();
+  const { ready, authenticated, login } = usePrivy();
   const { data: balance } = useBalance();
+
+  useEffect(() => {
+    if (!authenticated) return;
+    const draft = sessionStorage.getItem(DRAFT_KEY);
+    if (!draft) return;
+    sessionStorage.removeItem(DRAFT_KEY);
+    setInput(draft);
+  }, [authenticated]);
   const messages = stream.messages;
   const isLoading = stream.isLoading;
   const stageTimeline = stream.stageTimeline;
@@ -179,7 +192,12 @@ export function Thread() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (input.trim().length === 0 || isLoading) return;
+    if (input.trim().length === 0 || isLoading || !ready) return;
+    if (!authenticated) {
+      sessionStorage.setItem(DRAFT_KEY, input);
+      login();
+      return;
+    }
 
     const newHumanMessage: Message = {
       id: uuidv4(),
@@ -466,15 +484,21 @@ export function Thread() {
                     width={64}
                     height={64}
                   />
-                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                    Root Cause
+                  <h1 className="text-center text-xl font-bold tracking-tight text-balance sm:text-3xl">
+                    Health knowledge from trusted sources.
                   </h1>
-                  <p className="text-muted-foreground -mt-1 text-center text-base sm:-mt-2 sm:text-lg">
-                    Get health knowledge from trusted sources
+                  <p className="text-muted-foreground -mt-1 max-w-xl text-center text-sm text-balance sm:-mt-1.5 sm:text-lg">
+                    Root Cause aggregates the opinions of 15 curated health
+                    experts to answer your questions.
                   </p>
                 </div>
 
-                <FeaturedShowcase />
+                <div className="flex w-full min-w-0 flex-col items-center gap-2">
+                  <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+                    Real answers, with sources
+                  </h2>
+                  <FeaturedShowcase />
+                </div>
               </div>
             )}
 
@@ -522,6 +546,11 @@ export function Thread() {
                 />
 
                 <div className="flex items-center gap-6 p-2 pt-1">
+                  {ready && !authenticated && (
+                    <span className="text-muted-foreground px-2 text-sm">
+                      New accounts get $1 in research credits
+                    </span>
+                  )}
                   {balance && (
                     <Link
                       href="/billing"

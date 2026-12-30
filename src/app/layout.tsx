@@ -13,23 +13,26 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
+const description =
+  "Root Cause aggregates the opinions of 15 curated health experts to answer your questions.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),
   title: "Root Cause",
-  description: "AI health agent",
+  description,
   openGraph: {
     siteName: "Root Cause",
     type: "website",
     title: "Root Cause",
-    description: "AI health agent",
+    description,
     images: [{ url: "/logo.png", width: 512, height: 512 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Root Cause",
-    description: "AI health agent",
+    description,
     images: ["/logo.png"],
   },
 };

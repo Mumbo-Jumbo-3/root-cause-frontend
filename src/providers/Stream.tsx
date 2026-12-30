@@ -1,4 +1,5 @@
 "use client";
+import { usePrivy } from "@privy-io/react-auth";
 import { useBalance } from "./Account";
 import { authedFetch } from "@/lib/api";
 
@@ -444,7 +445,10 @@ function StreamSession({
     onThreadSaved,
   });
 
+  const { authenticated } = usePrivy();
   useEffect(() => {
+    // The check needs a session; a guest has nothing to connect to yet.
+    if (!authenticated) return;
     checkGraphStatus(apiUrl).then((ok) => {
       if (!ok) {
         toast.error("Failed to connect to the agent server", {
@@ -459,7 +463,7 @@ function StreamSession({
         });
       }
     });
-  }, [apiUrl]);
+  }, [apiUrl, authenticated]);
 
   return (
     <StreamContext.Provider value={stream}>{children}</StreamContext.Provider>

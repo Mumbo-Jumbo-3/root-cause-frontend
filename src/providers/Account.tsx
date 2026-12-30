@@ -5,7 +5,6 @@ import { type ReactNode } from "react";
 import useSWR, { SWRConfig } from "swr";
 import { api, type Balance } from "@/lib/api";
 import { ThreadProvider } from "./Thread";
-import { FeaturedShowcase } from "@/components/featured/showcase";
 import { Button } from "@/components/ui/button";
 import { RootCauseLogo } from "@/components/icons/root-cause";
 
@@ -56,16 +55,17 @@ export function useBalance() {
 
 export function RequireSignIn({
   children,
-  chat = false,
+  guest = false,
   agent = false,
 }: {
   children: ReactNode;
-  chat?: boolean;
+  // Guests may see the page too; it asks for sign-in itself when it needs one.
+  guest?: boolean;
   // An agent is asking to connect: the visitor may not have an account yet.
   agent?: boolean;
 }) {
   const { ready, authenticated, login } = usePrivy();
-  if (ready && authenticated) return children;
+  if (guest || (ready && authenticated)) return children;
   return (
     <section className="m-auto flex w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto px-4 py-14 text-center">
       <RootCauseLogo
@@ -73,13 +73,8 @@ export function RequireSignIn({
         height={56}
       />
       <h1 className="text-3xl font-semibold tracking-tight">
-        {chat
-          ? "Root Cause"
-          : agent
-            ? "Sign in or sign up to connect"
-            : "Sign in to continue"}
+        {agent ? "Sign in or sign up to connect" : "Sign in to continue"}
       </h1>
-      {chat && <FeaturedShowcase />}
       <p className="text-muted-foreground">
         {agent
           ? "New to Root Cause? Signing up takes a moment, and new accounts get $1 in research credits to use from your agent right away."
@@ -90,7 +85,7 @@ export function RequireSignIn({
         onClick={() => login()}
         disabled={!ready}
       >
-        {chat ? "Sign in to chat" : agent ? "Continue" : "Sign in"}
+        {agent ? "Continue" : "Sign in"}
       </Button>
     </section>
   );

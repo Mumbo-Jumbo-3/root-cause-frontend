@@ -71,7 +71,7 @@ test.beforeEach(() => {
   backend = () => undefined;
 });
 
-test("guests can browse guides, but chat and account history require sign-in", async ({
+test("guests can browse guides and write a question, but asking and account history require sign-in", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -81,10 +81,17 @@ test("guests can browse guides, but chat and account history require sign-in", a
   await page.goto("/register");
   await expect(page).toHaveURL(/\/chat$/);
   await expect(page.getByText("Browse this guide").first()).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign in to chat" }).click();
-  await expect(page.getByRole("textbox")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Health knowledge from trusted sources.",
+    }),
+  ).toBeVisible();
+  await page.getByRole("textbox").fill("Why am I tired?");
+  await page.getByRole("button", { name: "Ask" }).click();
+  // Signing in keeps the question and sends nothing until they ask again.
   await expect(page.getByText("$3.50").first()).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveValue("Why am I tired?");
+  await expect(page).toHaveURL(/\/chat$/);
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   expect(errors).toEqual([]);
@@ -100,8 +107,10 @@ test("the signed-in session survives page changes without refetching", async ({
     if (req.path === "/threads/search") searches++;
     return undefined;
   };
+  await page.addInitScript(() => {
+    sessionStorage.user = "user";
+  });
   await page.goto("/chat");
-  await page.getByRole("button", { name: "Sign in to chat" }).click();
   await expect(page.getByRole("textbox")).toBeVisible();
   await expect.poll(() => searches).toBe(1);
   await page.getByRole("link", { name: "Nutrients" }).first().click();
