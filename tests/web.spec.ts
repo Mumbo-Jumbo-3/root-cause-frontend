@@ -676,7 +676,7 @@ test("a featured page shows its prompt and cites sources like a thread", async (
           json: {
             slug: "demo",
             query: "Demo",
-            description: "how to get more zinc.",
+            description: "How to get more zinc",
             shareLinks: {},
             answer: {
               type: "ai",
@@ -688,7 +688,7 @@ test("a featured page shows its prompt and cites sources like a thread", async (
         }
       : undefined;
   await page.goto("/featured/demo");
-  await expect(page.getByText("how to get more zinc.")).toBeVisible();
+  await expect(page.getByText("How to get more zinc")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Source 1: @river" }),
   ).toBeVisible();
