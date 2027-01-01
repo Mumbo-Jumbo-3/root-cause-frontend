@@ -482,8 +482,8 @@ export function Thread() {
                     Health knowledge from trusted sources
                   </h1>
                   <p className="text-muted-foreground -mt-1 max-w-xl text-center text-sm text-balance sm:-mt-1.5 sm:text-lg">
-                    We aggregate the opinions of curated health experts to
-                    answer your questions.
+                    We aggregate the opinions of curated researchers to answer
+                    your health questions.
                   </p>
                 </div>
 

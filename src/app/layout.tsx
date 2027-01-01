@@ -14,7 +14,7 @@ const dmSans = DM_Sans({
 });
 
 const description =
-  "We aggregate the opinions of curated health experts to answer your questions.";
+  "We aggregate the opinions of curated researchers to answer your health questions.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
