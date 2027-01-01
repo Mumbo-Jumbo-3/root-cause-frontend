@@ -1,8 +1,8 @@
 {
-  "name": "root-cause-frontend",
+  "name": "biomaxx-frontend",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mumbo-Jumbo-3/root-cause-frontend.git"
+    "url": "git+https://github.com/Mumbo-Jumbo-3/biomaxx-frontend.git"
   },
   "private": true,
   "version": "0.0.0",

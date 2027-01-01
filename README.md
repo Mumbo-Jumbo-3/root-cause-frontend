@@ -1,6 +1,6 @@
 # Biomaxx — frontend
 
-The Next.js chat interface for [Biomaxx](https://github.com/Mumbo-Jumbo-3/root-cause-backend). Visitors can explore featured guides, nutrients, shared conversations, the creator leaderboard and the agent setup guide. Sign in with Privy to chat, manage credits and agent access, or claim verified creator earnings.
+The Next.js chat interface for [Biomaxx](https://github.com/Mumbo-Jumbo-3/biomaxx-backend). Visitors can explore featured guides, nutrients, shared conversations, the creator leaderboard and the agent setup guide. Sign in with Privy to chat, manage credits and agent access, or claim verified creator earnings.
 
 ## Local development
 
