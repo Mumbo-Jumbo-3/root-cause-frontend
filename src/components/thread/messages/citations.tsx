@@ -1,7 +1,13 @@
 "use client";
 
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, ChevronDown, ExternalLink } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ExternalLink,
+  Lock,
+} from "lucide-react";
 
 import type { CitationRef } from "@/lib/agent-types";
 import { cn } from "@/lib/utils";
@@ -21,6 +27,7 @@ import {
   useResearchFocus,
   type ResolvedCitation,
 } from "../research-context";
+import { LockedArchive } from "./locked-archive";
 
 export const CITE_HREF_PREFIX = "#cite-";
 
@@ -127,7 +134,8 @@ function evidenceSummary(evidence: Evidence): {
 
 function EvidenceIcon({ evidence }: { evidence: Evidence }) {
   if (evidence.kind === "doc") {
-    return <BookOpen className="text-muted-foreground h-3.5 w-3.5 shrink-0" />;
+    const Icon = evidence.doc.locked ? Lock : BookOpen;
+    return <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />;
   }
   return (
     <span className="text-muted-foreground w-3.5 shrink-0 text-center text-xs leading-none font-semibold">
@@ -236,10 +244,14 @@ export function CitationChip({
                 )}
               </div>
             </div>
-            {cite.quote && (
-              <blockquote className="border-primary/50 text-foreground/85 line-clamp-5 border-l-2 pl-2.5 text-sm leading-relaxed">
-                {cite.quote}
-              </blockquote>
+            {evidence.kind === "doc" && evidence.doc.locked ? (
+              <LockedArchive lock={evidence.doc.locked} />
+            ) : (
+              cite.quote && (
+                <blockquote className="border-primary/50 text-foreground/85 line-clamp-5 border-l-2 pl-2.5 text-sm leading-relaxed">
+                  {cite.quote}
+                </blockquote>
+              )
             )}
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <button

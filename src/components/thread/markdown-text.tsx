@@ -16,6 +16,7 @@ import { TooltipIconButton } from "@/components/thread/tooltip-icon-button";
 import { cn } from "@/lib/utils";
 import { useNutrientLinks } from "@/lib/nutrient-links-context";
 import { remarkNutrientLinks } from "@/lib/remark-nutrient-links";
+import { remarkXHandles } from "@/lib/remark-x-handles";
 import {
   CITE_HREF_PREFIX,
   CitationChip,
@@ -298,6 +299,8 @@ const MarkdownTextImpl: FC<{ children: string }> = ({ children }) => {
     () => [
       remarkGfm,
       remarkMath,
+      // Before nutrient links, which leave text inside links alone.
+      remarkXHandles,
       [remarkNutrientLinks, { nutrients, skipSlug }] as [
         typeof remarkNutrientLinks,
         { nutrients: typeof nutrients; skipSlug: typeof skipSlug },

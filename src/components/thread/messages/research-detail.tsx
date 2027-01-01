@@ -13,6 +13,8 @@ import type {
   Stage,
 } from "@/hooks/use-stage-timeline";
 
+import { LockedArchive } from "./locked-archive";
+
 /** The trace item a citation jumped to; `nonce` re-triggers repeat jumps. */
 export interface ResearchFocusTarget {
   id: string;
@@ -466,15 +468,22 @@ function DocCard({
           Found via {ORIGIN_LABEL[hit.origin]}
         </p>
       )}
-      <p
-        className={cn(
-          "text-foreground/80 mt-2 text-sm leading-relaxed whitespace-pre-line",
-          !open && long && "line-clamp-3",
-        )}
-      >
-        {focused ? highlightQuote(doc.text, focus?.quote) : doc.text}
-      </p>
-      {long && (
+      {doc.locked ? (
+        <LockedArchive
+          lock={doc.locked}
+          className="mt-2"
+        />
+      ) : (
+        <p
+          className={cn(
+            "text-foreground/80 mt-2 text-sm leading-relaxed whitespace-pre-line",
+            !open && long && "line-clamp-3",
+          )}
+        >
+          {focused ? highlightQuote(doc.text, focus?.quote) : doc.text}
+        </p>
+      )}
+      {long && !doc.locked && (
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

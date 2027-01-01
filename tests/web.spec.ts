@@ -698,6 +698,88 @@ test("a featured page shows its prompt and cites sources like a thread", async (
   await expect(source).toBeVisible();
 });
 
+test("answer prose links each creator @handle to their X account", async ({
+  page,
+}) => {
+  backend = ({ path }) =>
+    path === "/featured/demo"
+      ? {
+          json: {
+            slug: "demo",
+            query: "Demo",
+            description: "Handles",
+            shareLinks: {},
+            answer: {
+              type: "ai",
+              content:
+                "**@Outdoctrination** says eat liver; @AJA_Cortes agrees. Mail me@example.com.",
+              citations: [],
+              research_trace,
+            },
+          },
+        }
+      : undefined;
+  await page.goto("/featured/demo");
+  for (const handle of ["Outdoctrination", "AJA_Cortes"]) {
+    const link = page.getByRole("link", { name: `@${handle}` });
+    await expect(link).toHaveAttribute("href", `https://x.com/${handle}`);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+  await expect(page.locator('a[href="https://x.com/example"]')).toHaveCount(0);
+});
+
+test("a paid archive source shows a lock and a link to buy it instead of its text", async ({
+  page,
+}) => {
+  const patreon = "https://www.patreon.com/cw/grimmsapothecary";
+  backend = ({ path }) =>
+    path === "/featured/demo"
+      ? {
+          json: {
+            slug: "demo",
+            query: "Demo",
+            description: "Bulking",
+            shareLinks: {},
+            answer: {
+              type: "ai",
+              content: "Drink a shake.",
+              citations: [{ offset: 14, evidence_id: "doc-1", quote: "" }],
+              research_trace: {
+                version: 1,
+                elapsed_ms: 1000,
+                events: [
+                  {
+                    phase: "rag_base",
+                    status: "completed",
+                    detail: {
+                      hits: [{ id: "doc-1", score: 0.9 }],
+                      docs: {
+                        "doc-1": {
+                          id: "doc-1",
+                          title: "Bulk Protocol",
+                          author: "Grimhood",
+                          section: ["Bulking Shake"],
+                          text: "",
+                          locked: { url: patreon, label: "Patreon" },
+                        },
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }
+      : undefined;
+  await page.goto("/featured/demo");
+  const chip = page.getByRole("button", { name: "Source 1: Bulk Protocol" });
+  await chip.hover();
+  const lock = page.getByRole("link", { name: "Available on Patreon" });
+  await expect(lock).toBeVisible();
+  await expect(lock).toHaveAttribute("href", patreon);
+  await expect(page.locator("blockquote")).toHaveCount(0);
+});
+
 test("a share link shows what it leaves out, updates on request and can be revoked", async ({
   page,
 }) => {

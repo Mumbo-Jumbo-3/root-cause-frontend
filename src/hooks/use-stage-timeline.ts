@@ -32,13 +32,22 @@ export interface Finding {
   published_at?: string;
 }
 
+/** Where to get a paid archive work; its text is never sent. */
+export interface ArchiveLock {
+  url: string;
+  /** Store name, e.g. "Patreon". */
+  label: string;
+}
+
 /** A curated-archive chunk; shared by every step that retrieved it. */
 export interface DocInfo {
   id: string;
   title: string;
   author: string;
   section: string[];
+  /** Empty when `locked`. */
   text: string;
+  locked?: ArchiveLock;
 }
 
 export interface DocHit {
