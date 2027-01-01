@@ -4,8 +4,8 @@ import { NutrientGrid } from "@/components/nutrients/nutrient-grid";
 import { fetchNutrientList } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Nutrients | Root Cause",
-  description: "Search Root Cause nutrient guides.",
+  title: "Nutrients | Biomaxx",
+  description: "Search Biomaxx nutrient guides.",
 };
 
 export default async function NutrientsPage() {

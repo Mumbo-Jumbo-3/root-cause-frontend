@@ -256,11 +256,11 @@ test("connect has public snippets, then shows a key once and revokes credentials
       const key = {
         label: "Lab",
         id: "demo",
-        prefix: "rc_live_pre",
+        prefix: "bmx_live_pre",
         created_at: "2026-01-01T00:00:00Z",
       };
       keys.push(key);
-      return { json: { ...key, key: "rc_live_prefix_test_secret" } };
+      return { json: { ...key, key: "bmx_live_prefix_test_secret" } };
     }
     if (path === "/v1/api-keys/demo" && method === "DELETE") {
       keys.pop();
@@ -278,7 +278,7 @@ test("connect has public snippets, then shows a key once and revokes credentials
     page.getByRole("link", { name: "Add to Claude" }),
   ).toHaveAttribute(
     "href",
-    "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Root%20Cause&connectorUrl=https%3A%2F%2Fapi.example.test%2Fmcp",
+    "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Biomaxx&connectorUrl=https%3A%2F%2Fapi.example.test%2Fmcp",
   );
   await expect(page.getByRole("link", { name: /SKILL.md/ })).toHaveCount(0);
   for (const client of [
@@ -314,11 +314,11 @@ test("connect has public snippets, then shows a key once and revokes credentials
     .click();
   await page.getByRole("button", { name: "Copy key" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "rc_live_prefix_test_secret",
+    "bmx_live_prefix_test_secret",
   );
   await page.reload();
-  await expect(page.getByText("rc_live_pre", { exact: false })).toBeVisible();
-  await expect(page.getByText("rc_live_prefix_test_secret")).toHaveCount(0);
+  await expect(page.getByText("bmx_live_pre", { exact: false })).toBeVisible();
+  await expect(page.getByText("bmx_live_prefix_test_secret")).toHaveCount(0);
   for (const name of ["Lab", "My editor"]) {
     const revoke = page.getByRole("button", { name: "Revoke " + name });
     await revoke.click();

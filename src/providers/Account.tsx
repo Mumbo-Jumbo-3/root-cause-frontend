@@ -6,7 +6,7 @@ import useSWR, { SWRConfig } from "swr";
 import { api, type Balance } from "@/lib/api";
 import { ThreadProvider } from "./Thread";
 import { Button } from "@/components/ui/button";
-import { RootCauseLogo } from "@/components/icons/root-cause";
+import { BiomaxxLogo } from "@/components/icons/biomaxx";
 
 const connectors = toSolanaWalletConnectors();
 export function AccountProvider({ children }: { children: ReactNode }) {
@@ -68,7 +68,7 @@ export function RequireSignIn({
   if (guest || (ready && authenticated)) return children;
   return (
     <section className="m-auto flex w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto px-4 py-14 text-center">
-      <RootCauseLogo
+      <BiomaxxLogo
         width={56}
         height={56}
       />
@@ -77,7 +77,7 @@ export function RequireSignIn({
       </h1>
       <p className="text-muted-foreground">
         {agent
-          ? "New to Root Cause? Signing up takes a moment, and new accounts get $1 in research credits to use from your agent right away."
+          ? "New to Biomaxx? Signing up takes a moment, and new accounts get $1 in research credits to use from your agent right away."
           : "New accounts get $1 in research credits."}
       </p>
       <Button

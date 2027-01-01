@@ -70,7 +70,7 @@ function isShareCanceled(error: unknown) {
 }
 
 // A guest's question, kept while they sign in (which may leave the page).
-const DRAFT_KEY = "root-cause:draft";
+const DRAFT_KEY = "biomaxx:draft";
 
 interface ShareLink {
   threadId: string;
@@ -293,7 +293,7 @@ export function Thread() {
 
     try {
       await navigator.share({
-        title: "Root Cause conversation",
+        title: "Biomaxx conversation",
         url: currentShareUrl,
       });
     } catch (err) {

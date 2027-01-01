@@ -25,7 +25,7 @@ function Creators() {
         Creator earnings
       </h1>
       <p>
-        50% of Root Cause’s revenue goes to creators that contribute the most
+        50% of Biomaxx’s revenue goes to creators that contribute the most
         relevant knowledge.
       </p>
       <form

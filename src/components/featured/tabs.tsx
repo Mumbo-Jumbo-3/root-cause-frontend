@@ -26,10 +26,10 @@ export function FeaturedTabs({ answer, shareLinks }: FeaturedTabsProps) {
       <div className="flex items-center justify-between border-b-2 border-gray-500">
         <button
           className={cn(
-            "px-2 py-2 text-sm font-medium whitespace-nowrap text-primary transition-colors sm:px-4",
+            "text-primary px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors sm:px-4",
           )}
         >
-          Root Cause
+          Biomaxx
         </button>
 
         {externalTabs.map(
@@ -40,7 +40,7 @@ export function FeaturedTabs({ answer, shareLinks }: FeaturedTabsProps) {
                 href={shareLinks[key]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-4"
+                className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors sm:px-4"
               >
                 {label}
                 <ExternalLink className="size-3" />

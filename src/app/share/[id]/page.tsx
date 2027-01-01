@@ -34,22 +34,22 @@ async function fetchShare(id: string): Promise<ShareRow | null> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const row = await fetchShare(id);
-  if (!row) return { title: "Not Found | Root Cause" };
+  if (!row) return { title: "Not Found | Biomaxx" };
 
   const title = row.title || "Health conversation";
   const description =
-    row.first_message.slice(0, 200) || "A shared conversation from Root Cause.";
+    row.first_message.slice(0, 200) || "A shared conversation from Biomaxx.";
   const imagePath = `/share/${id}/opengraph-image`;
 
   return {
-    title: `${title} | Root Cause`,
+    title: `${title} | Biomaxx`,
     description,
     openGraph: {
       title,
       description,
       type: "article",
       url: `/share/${id}`,
-      siteName: "Root Cause",
+      siteName: "Biomaxx",
       images: [{ url: imagePath, width: 1200, height: 630, alt: title }],
     },
     twitter: {

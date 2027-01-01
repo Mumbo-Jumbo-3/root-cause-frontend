@@ -54,7 +54,7 @@ function ConsentForm() {
     <Section title="Review permissions">
       <p className="break-words">
         <strong className="text-primary">{data.client_name}</strong> wants
-        access to your Root Cause account.
+        access to your Biomaxx account.
       </p>
       <ul className="list-disc space-y-3 pl-5">
         {data.scopes.map((scope) => (

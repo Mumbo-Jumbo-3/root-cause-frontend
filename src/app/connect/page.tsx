@@ -54,23 +54,23 @@ function Snippet({
 
 const origin = process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "");
 const endpoint = origin + "/mcp";
-const KEY = "rc_live_YOUR_KEY";
+const KEY = "bmx_live_YOUR_KEY";
 const server = (entry: object) =>
-  JSON.stringify({ mcpServers: { "root-cause": entry } }, null, 2);
+  JSON.stringify({ mcpServers: { biomaxx: entry } }, null, 2);
 const auth = (key: string) => ({ Authorization: "Bearer " + key });
 // Claude's documented link: opens "Add custom connector" with these fields filled in.
 const addToClaude =
   "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=" +
-  encodeURIComponent("Root Cause") +
+  encodeURIComponent("Biomaxx") +
   "&connectorUrl=" +
   encodeURIComponent(endpoint);
 const restExample = `curl -sS ${origin}/v1/ask \\
-  -H "Authorization: Bearer $ROOT_CAUSE_API_KEY" \\
+  -H "Authorization: Bearer $BIOMAXX_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"question":"What is magnesium?"}'
 
 curl -sS ${origin}/v1/balance \\
-  -H "Authorization: Bearer $ROOT_CAUSE_API_KEY"`;
+  -H "Authorization: Bearer $BIOMAXX_API_KEY"`;
 
 type Step = {
   text: ReactNode;
@@ -85,7 +85,7 @@ const claudeConnector = (): Step[] => [
   {
     text: (
       <>
-        <p>Add Root Cause to Claude, then sign in and approve.</p>
+        <p>Add Biomaxx to Claude, then sign in and approve.</p>
         <Button
           className="mt-2 min-w-36"
           asChild
@@ -109,13 +109,13 @@ const claudeConnector = (): Step[] => [
   },
 ];
 const restApi = (guide: string): Surface => ({
-  signIn: "This agent calls the Root Cause API, which uses a key.",
+  signIn: "This agent calls the Biomaxx API, which uses a key.",
   key: [
     { text: guide },
     {
       text: (
         <>
-          Store your key as <code>ROOT_CAUSE_API_KEY</code>, then run:
+          Store your key as <code>BIOMAXX_API_KEY</code>, then run:
         </>
       ),
       snippet: () => restExample,
@@ -180,7 +180,7 @@ const agents: Record<string, Record<string, Surface>> = {
         {
           text: "Run:",
           snippet: () =>
-            `codex mcp add root-cause --url ${endpoint}\ncodex mcp login root-cause`,
+            `codex mcp add biomaxx --url ${endpoint}\ncodex mcp login biomaxx`,
           copy: "Copy commands",
         },
       ],
@@ -188,7 +188,7 @@ const agents: Record<string, Record<string, Surface>> = {
         {
           text: "Add the export to your shell profile, then run the add command:",
           snippet: (key) =>
-            `export ROOT_CAUSE_API_KEY=${key}\ncodex mcp add root-cause --url ${endpoint} \\\n  --bearer-token-env-var ROOT_CAUSE_API_KEY`,
+            `export BIOMAXX_API_KEY=${key}\ncodex mcp add biomaxx --url ${endpoint} \\\n  --bearer-token-env-var BIOMAXX_API_KEY`,
           copy: "Copy commands",
         },
       ],
@@ -198,13 +198,13 @@ const agents: Record<string, Record<string, Surface>> = {
     Cursor: {
       signIn: [
         {
-          text: "Merge this into .cursor/mcp.json, enable Root Cause in your MCP settings, and sign in when Cursor asks.",
+          text: "Merge this into .cursor/mcp.json, enable Biomaxx in your MCP settings, and sign in when Cursor asks.",
           snippet: () => server({ url: endpoint }),
         },
       ],
       key: [
         {
-          text: "Merge this into .cursor/mcp.json and enable Root Cause in your MCP settings.",
+          text: "Merge this into .cursor/mcp.json and enable Biomaxx in your MCP settings.",
           snippet: (key) => server({ url: endpoint, headers: auth(key) }),
         },
       ],
@@ -291,7 +291,7 @@ function CreateKey({
   if (!authenticated)
     return (
       <>
-        <p>Sign in to Root Cause to create an API key.</p>
+        <p>Sign in to Biomaxx to create an API key.</p>
         <Button
           className="mt-2 min-w-36"
           onClick={() => login()}
@@ -624,7 +624,7 @@ export default function Page() {
         Connect an agent
       </h1>
       <p>
-        Give your agent better health knowledge. Connect Root Cause via OAuth or
+        Give your agent better health knowledge. Connect Biomaxx via OAuth or
         API key.
       </p>
       <Setup />

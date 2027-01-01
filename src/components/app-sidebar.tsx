@@ -21,7 +21,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useThreads } from "@/providers/Thread";
-import { RootCauseLogo } from "@/components/icons/root-cause";
+import { BiomaxxLogo } from "@/components/icons/biomaxx";
 
 type NavLink = {
   href: string;
@@ -90,13 +90,13 @@ export function AppSidebar({
             onClick={onNavigate}
             className="flex min-w-0 items-center gap-2 px-1"
           >
-            <RootCauseLogo
+            <BiomaxxLogo
               className="size-6 shrink-0"
               width={24}
               height={24}
             />
             <span className="truncate text-base font-semibold tracking-tight whitespace-nowrap">
-              Root Cause
+              Biomaxx
             </span>
           </Link>
         )}

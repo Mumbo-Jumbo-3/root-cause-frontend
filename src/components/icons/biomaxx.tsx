@@ -1,7 +1,7 @@
 import Image from "next/image";
 import logo from "@/app/logo.png";
 
-export function RootCauseLogo({
+export function BiomaxxLogo({
   className,
   width,
   height,
@@ -13,7 +13,7 @@ export function RootCauseLogo({
   return (
     <Image
       src={logo}
-      alt="Root Cause"
+      alt="Biomaxx"
       width={width ?? 32}
       height={height ?? 32}
       className={className}

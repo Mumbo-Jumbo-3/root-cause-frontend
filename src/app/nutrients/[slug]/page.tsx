@@ -14,10 +14,10 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const nutrient = await fetchNutrient(slug);
-  if (!nutrient) return { title: "Not Found | Root Cause" };
+  if (!nutrient) return { title: "Not Found | Biomaxx" };
 
   return {
-    title: `${nutrient.name} Nutrients | Root Cause`,
+    title: `${nutrient.name} Nutrients | Biomaxx`,
   };
 }
 

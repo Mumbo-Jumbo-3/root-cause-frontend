@@ -6,7 +6,7 @@ import { Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { AppSidebar } from "@/components/app-sidebar";
-import { RootCauseLogo } from "@/components/icons/root-cause";
+import { BiomaxxLogo } from "@/components/icons/biomaxx";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -62,13 +62,13 @@ export function AppHeader({ className }: { className?: string }) {
         href="/chat"
         className="flex items-center gap-2 px-1 py-2"
       >
-        <RootCauseLogo
+        <BiomaxxLogo
           className="size-6 shrink-0"
           width={24}
           height={24}
         />
         <span className="text-base font-semibold tracking-tight whitespace-nowrap">
-          Root Cause
+          Biomaxx
         </span>
       </Link>
     </header>

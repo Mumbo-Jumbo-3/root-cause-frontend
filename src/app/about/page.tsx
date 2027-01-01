@@ -5,9 +5,9 @@ import { ArrowRight } from "lucide-react";
 import { Dashboard, Section } from "@/components/dashboard";
 
 export const metadata: Metadata = {
-  title: "About | Root Cause",
+  title: "About | Biomaxx",
   description:
-    "How Root Cause researches a health question, step by step, and the sources it searches.",
+    "How Biomaxx researches a health question, step by step, and the sources it searches.",
 };
 
 // Keep both lists and the steps below in line with the backend's config.py, graph.py,
@@ -223,10 +223,9 @@ export default function AboutPage() {
     <Dashboard>
       <h1 className="text-3xl font-semibold tracking-tight">About</h1>
       <p>
-        Root Cause is an AI health agent. It researches your question in a
-        curated archive and in posts from creators we trust, then writes an
-        answer that cites them. Ask in the chat here, or from Claude or ChatGPT
-        once you’ve{" "}
+        Biomaxx is an AI health agent. It researches your question in a curated
+        archive and in posts from creators we trust, then writes an answer that
+        cites them. Ask in the chat here, or from Claude or ChatGPT once you’ve{" "}
         <Link
           href="/connect"
           className="text-primary hover:underline"
