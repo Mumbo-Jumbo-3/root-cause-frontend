@@ -542,7 +542,7 @@ export function Thread() {
                 <div className="flex items-center gap-6 p-2 pt-1">
                   {ready && !authenticated && (
                     <span className="text-muted-foreground px-2 text-sm">
-                      New accounts get $1 in research credits
+                      New accounts get $1 in credits
                     </span>
                   )}
                   {balance && (

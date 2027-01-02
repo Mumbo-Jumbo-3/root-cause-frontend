@@ -376,7 +376,7 @@ test("consent invites new visitors to sign up before approving", async ({
   await expect(
     page.getByRole("heading", { name: "Sign in or sign up to connect" }),
   ).toBeVisible();
-  await expect(page.getByText(/\$1 in research credits/)).toBeVisible();
+  await expect(page.getByText(/\$1 in credits/)).toBeVisible();
 });
 test("consent shows the backend's reason when a request cannot be used", async ({
   page,
@@ -442,9 +442,7 @@ const conversion = {
   status: "confirmed",
   created_at: "2026-01-01T00:00:00Z",
 };
-test("link X and convert one micro-dollar to research credits", async ({
-  page,
-}) => {
+test("link X and convert one micro-dollar to credits", async ({ page }) => {
   let converted = false;
   await page.addInitScript(() => {
     sessionStorage.user = "user";

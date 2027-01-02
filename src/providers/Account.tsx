@@ -77,8 +77,8 @@ export function RequireSignIn({
       </h1>
       <p className="text-muted-foreground">
         {agent
-          ? "New to Biomaxx? Signing up takes a moment, and new accounts get $1 in research credits to use from your agent right away."
-          : "New accounts get $1 in research credits."}
+          ? "New to Biomaxx? Signing up takes a moment, and new accounts get $1 in credits to use from your agent right away."
+          : "New accounts get $1 in credits."}
       </p>
       <Button
         size="lg"

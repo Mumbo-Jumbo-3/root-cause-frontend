@@ -266,8 +266,8 @@ function CreatorDashboard({
             </fieldset>
           ) : (
             <p>
-              Trade any positive amount for research credits. Conversions are
-              instant and final.
+              Trade any positive amount for credits. Conversions are instant and
+              final.
             </p>
           )}
           <label className="block">
@@ -308,9 +308,7 @@ function CreatorDashboard({
             className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3"
           >
             <div>
-              {row.kind === "credit_conversion"
-                ? "Research credits"
-                : "Solana USDC"}
+              {row.kind === "credit_conversion" ? "Credits" : "Solana USDC"}
               <p className="text-foreground/65 text-xs">
                 {dateLabel(row.created_at)}
               </p>

@@ -76,7 +76,7 @@ function Billing() {
         </p>
       )}
       {checkout === "cancel" && <p role="status">Checkout canceled.</p>}
-      <Section title="Research credits">
+      <Section title="Credits">
         {data ? (
           <Stats
             items={{
